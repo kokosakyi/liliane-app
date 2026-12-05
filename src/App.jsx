@@ -6,6 +6,7 @@ import StoryProblems from './components/StoryProblems'
 import Countries from './components/Countries'
 import Dinosaurs from './components/Dinosaurs'
 import Spelling from './components/Spelling'
+import ChessAcademy from './components/chess/ChessAcademy'
 import AdventureMap from './components/AdventureMap'
 import SkillSession from './components/SkillSession'
 import StickerBook from './components/StickerBook'
@@ -20,8 +21,10 @@ import {
   getUnlockedStickers,
   loadRootState,
   recordBonusSessionCompletion,
+  recordChessChapterCompletion,
   recordNodeCompletion,
   saveRootState,
+  updateChessPreferences,
 } from './utils/storage'
 import { playSfx } from './utils/soundManager'
 
@@ -112,6 +115,10 @@ function App() {
       bonusStars: 0,
       streak: { count: 0, lastCompletedDate: null },
       nodeProgress: {},
+      chessProgress: {
+        ...(activeProfile.chessProgress || {}),
+        completedChapters: {},
+      },
     })
   }
 
@@ -184,6 +191,46 @@ function App() {
         p.id === activeProfile.id ? nextProfile : p,
       ),
     }))
+  }
+
+  const handleUpdateChessPrefs = (patch) => {
+    const nextProfile = updateChessPreferences(activeProfile, patch)
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+  }
+
+  const handleCompleteChessChapter = (chapterId, earnedStars) => {
+    const prevStarsTotal = getTotalStars(activeProfile)
+    const prevUnlockedIds = new Set(
+      getUnlockedStickers(prevStarsTotal).map((s) => s.id),
+    )
+
+    const { nextProfile, newStarsAdded } = recordChessChapterCompletion(
+      activeProfile,
+      chapterId,
+      earnedStars,
+    )
+
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+
+    const newStarsTotal = getTotalStars(nextProfile)
+    const newlyUnlockedStickers = getUnlockedStickers(newStarsTotal).filter(
+      (s) => !prevUnlockedIds.has(s.id),
+    )
+
+    return {
+      newStarsAdded,
+      newlyUnlockedStickers,
+    }
   }
 
   const totalStars = getTotalStars(activeProfile)
@@ -304,6 +351,17 @@ function App() {
           />
         )
 
+      case 'chess':
+        return (
+          <ChessAcademy
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onUpdateChessPrefs={handleUpdateChessPrefs}
+            onCompleteChessChapter={handleCompleteChessChapter}
+            onBack={() => setCurrentView('map')}
+          />
+        )
+
       case 'map':
       default:
         return (
@@ -321,6 +379,7 @@ function App() {
             onStartDailyPractice={() => setCurrentView('daily')}
             onOpenCountries={() => setCurrentView('countries')}
             onOpenDinosaurs={() => setCurrentView('dinosaurs')}
+            onOpenChess={() => setCurrentView('chess')}
           />
         )
     }
@@ -374,6 +433,17 @@ function App() {
               }}
             >
               ⚡ Daily
+            </button>
+
+            <button
+              type="button"
+              className={`hud-tab-btn ${currentView === 'chess' ? 'active' : ''}`}
+              onClick={() => {
+                playSfx('tap', rootState.soundEnabled)
+                setCurrentView('chess')
+              }}
+            >
+              ♟️ Chess
             </button>
 
             <button

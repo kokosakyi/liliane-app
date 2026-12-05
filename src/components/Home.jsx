@@ -93,6 +93,15 @@ function Home({
           Dinosaurs
         </button>
 
+        <button
+          type="button"
+          className="btn btn-purple section-btn"
+          onClick={() => onSelectSection('chess')}
+        >
+          <span className="icon">♟️</span>
+          Chess Academy
+        </button>
+
         {onGoToAdventure && (
           <button
             type="button"

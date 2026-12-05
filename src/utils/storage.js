@@ -3,6 +3,13 @@ import { MATH_TRACK, READING_TRACK, STICKER_CATALOG } from './curriculumData'
 const STORAGE_KEY_V3 = 'liliane_app_v3_profiles'
 const LEGACY_KEY_V2 = 'liliane_app_v2_progress'
 
+export const DEFAULT_CHESS_PROGRESS = {
+  completedChapters: {},
+  boardTheme: 'chess-for-kids',
+  pieceStyle: 'storybook',
+  autoRead: true,
+}
+
 export function createProfile({
   id = `learner-${Date.now()}`,
   childName = 'Learner',
@@ -12,6 +19,7 @@ export function createProfile({
   bonusStars = 0,
   streak = { count: 0, lastCompletedDate: null },
   nodeProgress = {},
+  chessProgress = { ...DEFAULT_CHESS_PROGRESS },
 } = {}) {
   return {
     id,
@@ -22,6 +30,11 @@ export function createProfile({
     bonusStars,
     streak,
     nodeProgress,
+    chessProgress: {
+      ...DEFAULT_CHESS_PROGRESS,
+      ...chessProgress,
+      completedChapters: { ...(chessProgress?.completedChapters || {}) },
+    },
   }
 }
 
@@ -120,7 +133,10 @@ export function getTotalStars(profile) {
     (sum, item) => sum + (item.stars || 0),
     0,
   )
-  return nodeStars + (profile.bonusStars || 0)
+  const chessStars = Object.values(
+    profile.chessProgress?.completedChapters || {},
+  ).reduce((sum, stars) => sum + (stars || 0), 0)
+  return nodeStars + chessStars + (profile.bonusStars || 0)
 }
 
 export function getUnlockedStickers(totalStars) {
@@ -249,5 +265,40 @@ export function recordBonusSessionCompletion(profile, bonusStarsEarned = 3) {
     ...profile,
     bonusStars: (profile.bonusStars || 0) + bonusStarsEarned,
     streak: updateStreakOnActivity(profile.streak),
+  }
+}
+
+export function updateChessPreferences(profile, patch) {
+  const prev = profile?.chessProgress || DEFAULT_CHESS_PROGRESS
+  return {
+    ...profile,
+    chessProgress: {
+      ...DEFAULT_CHESS_PROGRESS,
+      ...prev,
+      ...patch,
+      completedChapters: { ...(prev.completedChapters || {}) },
+    },
+  }
+}
+
+export function recordChessChapterCompletion(profile, chapterId, earnedStars) {
+  const prev = profile?.chessProgress || DEFAULT_CHESS_PROGRESS
+  const existingStars = prev.completedChapters?.[chapterId] || 0
+  const bestStars = Math.max(existingStars, earnedStars)
+
+  return {
+    nextProfile: {
+      ...profile,
+      streak: updateStreakOnActivity(profile.streak),
+      chessProgress: {
+        ...DEFAULT_CHESS_PROGRESS,
+        ...prev,
+        completedChapters: {
+          ...(prev.completedChapters || {}),
+          [chapterId]: bestStars,
+        },
+      },
+    },
+    newStarsAdded: Math.max(0, bestStars - existingStars),
   }
 }

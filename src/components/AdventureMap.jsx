@@ -16,6 +16,7 @@ function AdventureMap({
   onStartDailyPractice,
   onOpenCountries,
   onOpenDinosaurs,
+  onOpenChess,
 }) {
   const [selectedTrack, setSelectedTrack] = useState('math') // 'math' | 'reading'
   const [showAllTiers, setShowAllTiers] = useState(false)
@@ -151,6 +152,20 @@ function AdventureMap({
           >
             <span>🦖</span>
             <span>Dinosaurs</span>
+          </button>
+        )}
+
+        {onOpenChess && (
+          <button
+            type="button"
+            className="track-tab-btn track-tab-chess"
+            onClick={() => {
+              playSfx('tap', soundEnabled)
+              onOpenChess()
+            }}
+          >
+            <span>♟️</span>
+            <span>Chess Academy</span>
           </button>
         )}
 
