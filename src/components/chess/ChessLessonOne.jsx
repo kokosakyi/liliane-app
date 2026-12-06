@@ -9,7 +9,7 @@ import {
   LESSON_1_CHAPTERS,
   PIECE_META,
 } from '../../utils/chessLessons'
-import { playSfx, speakText } from '../../utils/soundManager'
+import { playSfx, playVoiceClip, stopVoice } from '../../utils/soundManager'
 import ChessBoard from './ChessBoard'
 import ChessPiece from './ChessPiece'
 
@@ -97,11 +97,7 @@ function ChessLessonOne({
   }, [])
 
   const stopSpeech = useCallback(() => {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      try {
-        window.speechSynthesis.cancel()
-      } catch {}
-    }
+    stopVoice()
   }, [])
 
   useEffect(() => {
@@ -134,7 +130,10 @@ function ChessLessonOne({
       setFeedback({ type: 'neutral', text: puzzle.prompt })
 
       if (autoRead && soundEnabled) {
-        speakText(`${puzzle.prompt} ${puzzle.speechHint || ''}`)
+        playVoiceClip(
+          `puzzle-${puzzle.id}-prompt`,
+          `${puzzle.prompt} ${puzzle.speechHint || ''}`,
+        )
       }
     },
     [autoRead, clearPendingTimers, soundEnabled],
@@ -152,7 +151,10 @@ function ChessLessonOne({
       setDemoStep(0)
 
       if (autoRead && soundEnabled) {
-        speakText(`${chapter.title}, ${chapter.nickname}. ${chapter.story}`)
+        playVoiceClip(
+          `story-${chapter.id}`,
+          `${chapter.title}, ${chapter.nickname}. ${chapter.story} Remember: ${chapter.rememberTip}`,
+        )
       }
     } else if (stage === 'move' || stage === 'capture' || stage === 'quiz') {
       loadPuzzleState(activePuzzle, chapter)
@@ -217,7 +219,8 @@ function ChessLessonOne({
       playSfx('fanfare', soundEnabled)
 
       if (autoRead && soundEnabled) {
-        speakText(
+        playVoiceClip(
+          `complete-${chapter.id}-${stars}`,
           `Hooray! You finished ${chapter.title} and earned ${stars} ${stars === 1 ? 'star' : 'stars'}!`,
         )
       }
@@ -278,13 +281,15 @@ function ChessLessonOne({
           const msg =
             'Watch out! That square is inside a Starlight Watch Zone! King Nibbles must step somewhere safe.'
           setFeedback({ type: 'nudge', text: msg })
-          if (autoRead && soundEnabled) speakText(msg)
+          if (autoRead && soundEnabled) playVoiceClip('nudge-watch-zone', msg)
           return
         }
 
         const msg = activePuzzle.invalidHint || 'Not quite! Check how this piece moves.'
         setFeedback({ type: 'nudge', text: msg })
-        if (autoRead && soundEnabled) speakText(msg)
+        if (autoRead && soundEnabled) {
+          playVoiceClip(`puzzle-${activePuzzle.id}-invalid`, msg)
+        }
         return
       }
 
@@ -328,20 +333,25 @@ function ChessLessonOne({
         setChapterFirstTryCount(nextFirstTry)
 
         let praise = 'Awesome move!'
+        let praiseClip = 'praise-star'
         if (movingPiece.type === 'knight') {
           const fromColor = isLightSquare(fromSquare) ? 'Light' : 'Dark'
           const toColor = isLightSquare(toSquare) ? 'Light' : 'Dark'
           praise = `Boing! Sir Bouncy hopped ${fromColor} → ${toColor}!`
+          praiseClip = 'praise-knight'
         } else if (capturedTarget) {
           praise = 'Boop! Sleepy Starlight piece tagged!'
+          praiseClip = 'praise-boop'
         } else if (activePuzzle.goalType === 'flag') {
           praise = 'Hooray! King Nibbles reached the Golden Flag safely!'
+          praiseClip = 'praise-flag'
         } else {
           praise = 'Sparkly! Star collected!'
+          praiseClip = 'praise-star'
         }
 
         setFeedback({ type: 'success', text: praise })
-        if (autoRead && soundEnabled) speakText(praise)
+        if (autoRead && soundEnabled) playVoiceClip(praiseClip, praise)
 
         advanceTimerRef.current = setTimeout(() => {
           goToNextStepAfterPuzzle(nextFirstTry)
@@ -384,14 +394,16 @@ function ChessLessonOne({
           const msg =
             'Careful! A Starlight piece watches that square! King Nibbles must step somewhere safe.'
           setFeedback({ type: 'nudge', text: msg })
-          if (autoRead && soundEnabled) speakText(msg)
+          if (autoRead && soundEnabled) playVoiceClip('nudge-watch-zone', msg)
           return
         }
       }
 
       const msg = activePuzzle.invalidHint || 'Oops! Check how this chess friend moves.'
       setFeedback({ type: 'nudge', text: msg })
-      if (autoRead && soundEnabled) speakText(msg)
+      if (autoRead && soundEnabled) {
+        playVoiceClip(`puzzle-${activePuzzle.id}-invalid`, msg)
+      }
     },
     [activePuzzle, autoRead, board, soundEnabled],
   )
@@ -661,11 +673,15 @@ function ChessLessonOne({
                   type="button"
                   className="btn-icon-speaker"
                   onClick={() =>
-                    speakText(
-                      stage === 'story'
-                        ? `${chapter.title}, ${chapter.nickname}. ${chapter.story} Remember: ${chapter.rememberTip}`
-                        : `${feedback.text || activePuzzle?.prompt || ''}`,
-                    )
+                    stage === 'story'
+                      ? playVoiceClip(
+                          `story-${chapter.id}`,
+                          `${chapter.title}, ${chapter.nickname}. ${chapter.story} Remember: ${chapter.rememberTip}`,
+                        )
+                      : playVoiceClip(
+                          activePuzzle ? `puzzle-${activePuzzle.id}-prompt` : null,
+                          feedback.text || activePuzzle?.prompt || '',
+                        )
                   }
                   title="Read aloud"
                   aria-label="Read current prompt aloud"

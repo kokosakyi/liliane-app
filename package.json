@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "validate:spelling": "node scripts/validate-spelling-assets.mjs"
+    "validate:spelling": "node scripts/validate-spelling-assets.mjs",
+    "generate:chess-audio": "node scripts/generate-chess-audio.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

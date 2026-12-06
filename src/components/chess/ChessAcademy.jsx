@@ -4,7 +4,7 @@ import {
   CHESS_ACADEMY_LESSONS,
   LESSON_1_CHAPTERS,
 } from '../../utils/chessLessons'
-import { playSfx, speakText } from '../../utils/soundManager'
+import { playSfx, playVoiceClip } from '../../utils/soundManager'
 import StudyBuddy from '../StudyBuddy'
 import ChessLessonOne from './ChessLessonOne'
 import ChessPiece from './ChessPiece'
@@ -172,7 +172,8 @@ function ChessAcademy({
             type="button"
             className="btn-icon-speaker"
             onClick={() =>
-              speakText(
+              playVoiceClip(
+                'academy-overview',
                 'Lesson 1: Meet the Pieces! Tap any of the six chess heroes to learn how they move and capture, then try the Grand Mix challenge!',
               )
             }

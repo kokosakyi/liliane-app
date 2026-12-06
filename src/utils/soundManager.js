@@ -1,6 +1,8 @@
-// Sound Effects (Web Audio API) & Tap-to-Read Speech Synthesis
+// Sound Effects (Web Audio API), Pre-recorded Gemini TTS Clips, & Speech Synthesis Fallback
 
 let audioCtx = null
+let activeVoiceAudio = null
+const missingClipCache = new Set()
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null
@@ -103,14 +105,31 @@ function pickEnglishVoice() {
 }
 
 /**
+ * Stop any active pre-recorded voice clip or browser speech synthesis.
+ */
+export function stopVoice() {
+  if (activeVoiceAudio) {
+    try {
+      activeVoiceAudio.pause()
+      activeVoiceAudio.currentTime = 0
+    } catch {}
+    activeVoiceAudio = null
+  }
+  if (typeof window !== 'undefined' && window.speechSynthesis) {
+    try {
+      window.speechSynthesis.cancel()
+    } catch {}
+  }
+}
+
+/**
  * Tap-to-Read speech synthesis helper.
- * Only invoked on explicit user clicks of a speaker button.
  */
 export function speakText(text, { rate = 0.85, pitch = 1.08 } = {}) {
-  if (!text || typeof window === 'undefined' || !window.speechSynthesis) return
-  try {
-    window.speechSynthesis.cancel()
-  } catch {}
+  if (!text || typeof window === 'undefined') return
+  stopVoice()
+  if (!window.speechSynthesis) return
+
   try {
     window.speechSynthesis.resume()
   } catch {}
@@ -133,6 +152,40 @@ export function speakText(text, { rate = 0.85, pitch = 1.08 } = {}) {
   const voice = pickEnglishVoice()
   if (voice) utterance.voice = voice
   window.speechSynthesis.speak(utterance)
+}
+
+/**
+ * Play a pre-recorded Gemini TTS audio clip from `/assets/chess/audio/<clipId>.wav`,
+ * falling back seamlessly to `speakText(fallbackText)` if the clip isn't generated yet.
+ */
+export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
+  if (typeof window === 'undefined') return
+  stopVoice()
+
+  if (!clipId || missingClipCache.has(clipId)) {
+    if (fallbackText) speakText(fallbackText, speechOptions)
+    return
+  }
+
+  const audio = new Audio(`/assets/chess/audio/${clipId}.wav`)
+  activeVoiceAudio = audio
+
+  const fallback = () => {
+    missingClipCache.add(clipId)
+    if (activeVoiceAudio === audio) activeVoiceAudio = null
+    if (fallbackText) speakText(fallbackText, speechOptions)
+  }
+
+  audio.addEventListener('error', fallback, { once: true })
+  audio.addEventListener(
+    'ended',
+    () => {
+      if (activeVoiceAudio === audio) activeVoiceAudio = null
+    },
+    { once: true },
+  )
+
+  audio.play().catch(fallback)
 }
 
 export function spellOutWord(word) {
