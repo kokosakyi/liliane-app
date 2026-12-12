@@ -17,6 +17,27 @@ export const DEFAULT_SLIDER_PROGRESS = {
   solvedPuzzles: {},
 }
 
+export const DEFAULT_MATH_BUILDERS_PROGRESS = {
+  lessonProgress: {},
+  thinkingCapProgress: {},
+  reviewQueue: [],
+  warmupLastDate: null,
+  warmupCompletions: 0,
+  autoRead: true,
+  showLegacyMathPath: false,
+  unlockedUpToUnit: 1,
+}
+
+function normalizeMathBuildersProgress(raw = {}) {
+  return {
+    ...DEFAULT_MATH_BUILDERS_PROGRESS,
+    ...raw,
+    lessonProgress: { ...(raw?.lessonProgress || {}) },
+    thinkingCapProgress: { ...(raw?.thinkingCapProgress || {}) },
+    reviewQueue: Array.isArray(raw?.reviewQueue) ? [...raw.reviewQueue] : [],
+  }
+}
+
 export function createProfile({
   id = `learner-${Date.now()}`,
   childName = 'Learner',
@@ -28,6 +49,7 @@ export function createProfile({
   nodeProgress = {},
   chessProgress = { ...DEFAULT_CHESS_PROGRESS },
   sliderProgress = { ...DEFAULT_SLIDER_PROGRESS },
+  mathBuildersProgress = { ...DEFAULT_MATH_BUILDERS_PROGRESS },
 } = {}) {
   return {
     id,
@@ -48,6 +70,7 @@ export function createProfile({
       ...sliderProgress,
       solvedPuzzles: { ...(sliderProgress?.solvedPuzzles || {}) },
     },
+    mathBuildersProgress: normalizeMathBuildersProgress(mathBuildersProgress),
   }
 }
 
@@ -94,6 +117,12 @@ export function loadRootState() {
         return {
           ...DEFAULT_ROOT_STATE,
           ...parsed,
+          profiles: parsed.profiles.map((p) =>
+            createProfile({
+              ...p,
+              mathBuildersProgress: normalizeMathBuildersProgress(p.mathBuildersProgress),
+            }),
+          ),
         }
       }
     }
@@ -140,6 +169,17 @@ export function getActiveProfile(rootState) {
   return found || rootState.profiles?.[0] || DEFAULT_PROFILES[0]
 }
 
+export function getMathBuildersStars(profile) {
+  if (!profile?.mathBuildersProgress) return 0
+  const lessonStars = Object.values(
+    profile.mathBuildersProgress.lessonProgress || {},
+  ).reduce((sum, item) => sum + (item?.stars || 0), 0)
+  const capStars = Object.values(
+    profile.mathBuildersProgress.thinkingCapProgress || {},
+  ).reduce((sum, item) => sum + (item?.stars || 0), 0)
+  return lessonStars + capStars
+}
+
 export function getTotalStars(profile) {
   if (!profile) return 0
   const nodeStars = Object.values(profile.nodeProgress || {}).reduce(
@@ -152,7 +192,8 @@ export function getTotalStars(profile) {
   const sliderStars = Object.values(
     profile.sliderProgress?.solvedPuzzles || {},
   ).reduce((sum, item) => sum + (item?.stars || 0), 0)
-  return nodeStars + chessStars + sliderStars + (profile.bonusStars || 0)
+  const mathBuildersStars = getMathBuildersStars(profile)
+  return nodeStars + chessStars + sliderStars + mathBuildersStars + (profile.bonusStars || 0)
 }
 
 export function getUnlockedStickers(totalStars) {
@@ -372,5 +413,189 @@ export function recordSliderPuzzleCompletion(
       },
     },
     newStarsAdded: Math.max(0, bestStars - (existing.stars || 0)),
+  }
+}
+
+export function isMathBuildersUnitUnlocked(unitNumber, profile, units = []) {
+  if (!profile) return true
+  if (profile.freeJump) return true
+  const mb = normalizeMathBuildersProgress(profile.mathBuildersProgress)
+  if (unitNumber <= (mb.unlockedUpToUnit || 1) || unitNumber <= 1) return true
+  const prevUnit = units.find((u) => u.unitNumber === unitNumber - 1)
+  if (!prevUnit || !prevUnit.lessons?.length) return false
+  const lastLesson = prevUnit.lessons[prevUnit.lessons.length - 1]
+  return (mb.lessonProgress?.[lastLesson.id]?.stars || 0) >= 2
+}
+
+export function isMathBuildersLessonUnlocked(lessonId, profile, allLessonsInOrder = []) {
+  if (!profile) return true
+  if (profile.freeJump) return true
+  const mb = normalizeMathBuildersProgress(profile.mathBuildersProgress)
+  const idx = allLessonsInOrder.findIndex((l) => l.id === lessonId)
+  if (idx <= 0) return true
+  const current = allLessonsInOrder[idx]
+  const prev = allLessonsInOrder[idx - 1]
+  // If parent placed learner at or beyond this unit, unlock the first lesson of that unit (or all lessons in earlier units)
+  if (
+    current.unitNumber <= (mb.unlockedUpToUnit || 1) &&
+    current.unitNumber !== prev.unitNumber
+  ) {
+    return true
+  }
+  return (mb.lessonProgress?.[prev.id]?.stars || 0) >= 2
+}
+
+export function isMathBuildersCheckpointUnlocked(checkpoint, profile, allUnits = []) {
+  if (!profile || !checkpoint) return true
+  if (profile.freeJump) return true
+  const mb = normalizeMathBuildersProgress(profile.mathBuildersProgress)
+  const phaseUnits = allUnits.filter((u) => u.phase === checkpoint.phase)
+  if (phaseUnits.length === 0) return true
+  const lastUnit = phaseUnits[phaseUnits.length - 1]
+  if ((mb.unlockedUpToUnit || 1) > lastUnit.unitNumber) return true
+  const lastLesson = lastUnit.lessons?.[lastUnit.lessons.length - 1]
+  if (!lastLesson) return false
+  return (mb.lessonProgress?.[lastLesson.id]?.stars || 0) >= 2
+}
+
+export function isMathBuildersCapstoneUnlocked(profile, allUnits = []) {
+  if (!profile) return true
+  if (profile.freeJump) return true
+  const mb = normalizeMathBuildersProgress(profile.mathBuildersProgress)
+  if ((mb.unlockedUpToUnit || 1) >= 17) return true
+  const u16 = allUnits.find((u) => u.unitNumber === 16)
+  const lastU16 = u16?.lessons?.[u16.lessons.length - 1]
+  return Boolean(lastU16 && (mb.lessonProgress?.[lastU16.id]?.stars || 0) >= 2)
+}
+
+export function isMathBuildersWarmupDoneToday(profile) {
+  const today = getTodayDateString()
+  return profile?.mathBuildersProgress?.warmupLastDate === today
+}
+
+export function updateMathBuildersPreferences(profile, patch) {
+  const prev = normalizeMathBuildersProgress(profile?.mathBuildersProgress)
+  return {
+    ...profile,
+    mathBuildersProgress: {
+      ...prev,
+      ...patch,
+      lessonProgress: { ...prev.lessonProgress },
+      thinkingCapProgress: { ...prev.thinkingCapProgress },
+      reviewQueue: [...prev.reviewQueue],
+    },
+  }
+}
+
+export function recordMathBuildersLessonCompletion(
+  profile,
+  lessonId,
+  firstTryCorrect,
+  totalQuestions,
+  missedSkillTags = [],
+  lessonSkillTag = null,
+) {
+  const prev = normalizeMathBuildersProgress(profile?.mathBuildersProgress)
+  const earnedStars = calculateStars(firstTryCorrect, totalQuestions)
+  const existing = prev.lessonProgress[lessonId] || {
+    stars: 0,
+    attempts: 0,
+    bestFirstTry: 0,
+    totalCorrect: 0,
+    totalQuestions: 0,
+  }
+
+  let nextQueue = [...prev.reviewQueue]
+  if (earnedStars === 3 && lessonSkillTag) {
+    nextQueue = nextQueue.filter((tag) => tag !== lessonSkillTag)
+  }
+  for (const tag of missedSkillTags) {
+    if (tag && !nextQueue.includes(tag)) {
+      nextQueue.push(tag)
+    }
+  }
+  if (nextQueue.length > 12) {
+    nextQueue = nextQueue.slice(nextQueue.length - 12)
+  }
+
+  const bestStars = Math.max(existing.stars || 0, earnedStars)
+  const nextProfile = {
+    ...profile,
+    streak: updateStreakOnActivity(profile?.streak),
+    mathBuildersProgress: {
+      ...prev,
+      reviewQueue: nextQueue,
+      lessonProgress: {
+        ...prev.lessonProgress,
+        [lessonId]: {
+          stars: bestStars,
+          attempts: (existing.attempts || 0) + 1,
+          bestFirstTry: Math.max(existing.bestFirstTry || 0, firstTryCorrect),
+          totalCorrect: (existing.totalCorrect || 0) + firstTryCorrect,
+          totalQuestions: (existing.totalQuestions || 0) + totalQuestions,
+          lastPracticedAt: getTodayDateString(),
+        },
+      },
+    },
+  }
+
+  return {
+    nextProfile,
+    earnedStars,
+    newStarsAdded: Math.max(0, bestStars - (existing.stars || 0)),
+  }
+}
+
+export function recordMathBuildersThinkingCapCompletion(profile, puzzleId, hintsUsed = 0) {
+  const prev = normalizeMathBuildersProgress(profile?.mathBuildersProgress)
+  const existing = prev.thinkingCapProgress[puzzleId]
+  const earnedStars = 2
+  const bestStars = Math.max(existing?.stars || 0, earnedStars)
+
+  const nextProfile = {
+    ...profile,
+    streak: updateStreakOnActivity(profile?.streak),
+    mathBuildersProgress: {
+      ...prev,
+      thinkingCapProgress: {
+        ...prev.thinkingCapProgress,
+        [puzzleId]: {
+          solved: true,
+          hintsUsed: existing?.solved ? Math.min(existing.hintsUsed ?? hintsUsed, hintsUsed) : hintsUsed,
+          stars: bestStars,
+        },
+      },
+    },
+  }
+
+  return {
+    nextProfile,
+    earnedStars,
+    newStarsAdded: Math.max(0, bestStars - (existing?.stars || 0)),
+  }
+}
+
+export function recordMathBuildersWarmupCompletion(profile, clearedSkillTags = []) {
+  const prev = normalizeMathBuildersProgress(profile?.mathBuildersProgress)
+  const today = getTodayDateString()
+  const alreadyDoneToday = prev.warmupLastDate === today
+  const bonusEarned = alreadyDoneToday ? 1 : 2
+
+  const clearedSet = new Set(clearedSkillTags)
+  const nextQueue = prev.reviewQueue.filter((tag) => !clearedSet.has(tag))
+
+  return {
+    nextProfile: {
+      ...profile,
+      bonusStars: (profile?.bonusStars || 0) + bonusEarned,
+      streak: updateStreakOnActivity(profile?.streak),
+      mathBuildersProgress: {
+        ...prev,
+        reviewQueue: nextQueue,
+        warmupLastDate: today,
+        warmupCompletions: (prev.warmupCompletions || 0) + 1,
+      },
+    },
+    bonusEarned,
   }
 }

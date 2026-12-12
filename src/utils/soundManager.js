@@ -166,7 +166,9 @@ export function speakText(text, { rate = 0.85, pitch = 1.08 } = {}) {
   // Convert math symbols into natural spoken words for a 5-year-old
   const cleanText = String(text)
     .replace(/\+/g, ' plus ')
+    .replace(/−/g, ' minus ')
     .replace(/\s-\s/g, ' minus ')
+    .replace(/×/g, ' times ')
     .replace(/=/g, ' equals ')
     .replace(/\?/g, ' what number ')
     .replace(/>/g, ' is greater than ')
@@ -184,27 +186,30 @@ export function speakText(text, { rate = 0.85, pitch = 1.08 } = {}) {
 }
 
 /**
- * Play a pre-recorded Gemini TTS audio clip from `/assets/chess/audio/<clipId>.wav`,
+ * Play a pre-recorded Gemini TTS audio clip from `${basePath}/<clipId>.wav`,
  * falling back seamlessly to `speakText(fallbackText)` if the clip isn't generated yet.
  */
 export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
   if (typeof window === 'undefined') return
   stopVoice()
 
-  if (!clipId || missingClipCache.has(clipId)) {
-    if (fallbackText) speakText(fallbackText, speechOptions)
+  const { basePath = '/assets/chess/audio', ...ttsOptions } = speechOptions
+  const cacheKey = `${basePath}/${clipId}`
+
+  if (!clipId || missingClipCache.has(cacheKey)) {
+    if (fallbackText) speakText(fallbackText, ttsOptions)
     return
   }
 
-  const audio = new Audio(`/assets/chess/audio/${clipId}.wav`)
+  const audio = new Audio(`${basePath}/${clipId}.wav`)
   activeVoiceAudio = audio
 
   const handleLoadError = () => {
     // Ignore errors from audio elements that were already stopped or superseded
     if (activeVoiceAudio !== audio) return
-    missingClipCache.add(clipId)
+    missingClipCache.add(cacheKey)
     activeVoiceAudio = null
-    if (fallbackText) speakText(fallbackText, speechOptions)
+    if (fallbackText) speakText(fallbackText, ttsOptions)
   }
 
   audio.addEventListener('error', handleLoadError, { once: true })

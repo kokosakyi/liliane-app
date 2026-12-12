@@ -10,6 +10,7 @@ import DinosaurLearning from './components/DinosaurLearning'
 import DinosaurQuiz from './components/DinosaurQuiz'
 import Spelling from './components/Spelling'
 import ChessAcademy from './components/chess/ChessAcademy'
+import MathBuildersAcademy from './components/mathBuilders/MathBuildersAcademy'
 import SliderPuzzles from './components/slider/SliderPuzzles'
 import SkillSession from './components/SkillSession'
 import StickerBook from './components/StickerBook'
@@ -17,6 +18,7 @@ import ParentCorner from './components/ParentCorner'
 import ProfilePicker from './components/ProfilePicker'
 import { GRADE_TIERS, MATH_TRACK, READING_TRACK, STUDY_BUDDIES } from './utils/curriculumData'
 import {
+  DEFAULT_MATH_BUILDERS_PROGRESS,
   createProfile,
   getActiveProfile,
   getCurrentFrontierNodes,
@@ -25,10 +27,14 @@ import {
   loadRootState,
   recordBonusSessionCompletion,
   recordChessChapterCompletion,
+  recordMathBuildersLessonCompletion,
+  recordMathBuildersThinkingCapCompletion,
+  recordMathBuildersWarmupCompletion,
   recordNodeCompletion,
   recordSliderPuzzleCompletion,
   saveRootState,
   updateChessPreferences,
+  updateMathBuildersPreferences,
   updateSliderPreferences,
 } from './utils/storage'
 import { playSfx } from './utils/soundManager'
@@ -129,6 +135,11 @@ function App() {
       sliderProgress: {
         ...(activeProfile.sliderProgress || {}),
         solvedPuzzles: {},
+      },
+      mathBuildersProgress: {
+        ...DEFAULT_MATH_BUILDERS_PROGRESS,
+        autoRead: activeProfile.mathBuildersProgress?.autoRead ?? true,
+        showLegacyMathPath: activeProfile.mathBuildersProgress?.showLegacyMathPath ?? false,
       },
     })
   }
@@ -286,6 +297,114 @@ function App() {
     }
   }
 
+  const handleUpdateMathBuildersPrefs = (patch) => {
+    const nextProfile = updateMathBuildersPreferences(activeProfile, patch)
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+  }
+
+  const handleCompleteMathBuildersLesson = (
+    lessonId,
+    firstTryCorrect,
+    totalQuestions,
+    missedSkillTags = [],
+    lessonSkillTag = null,
+  ) => {
+    const prevStarsTotal = getTotalStars(activeProfile)
+    const prevUnlockedIds = new Set(
+      getUnlockedStickers(prevStarsTotal).map((s) => s.id),
+    )
+
+    const { nextProfile, earnedStars, newStarsAdded } =
+      recordMathBuildersLessonCompletion(
+        activeProfile,
+        lessonId,
+        firstTryCorrect,
+        totalQuestions,
+        missedSkillTags,
+        lessonSkillTag,
+      )
+
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+
+    const newStarsTotal = getTotalStars(nextProfile)
+    const newlyUnlockedStickers = getUnlockedStickers(newStarsTotal).filter(
+      (s) => !prevUnlockedIds.has(s.id),
+    )
+
+    return {
+      earnedStars,
+      newStarsAdded,
+      newlyUnlockedStickers,
+    }
+  }
+
+  const handleCompleteThinkingCap = (puzzleId, hintsUsed = 0) => {
+    const prevStarsTotal = getTotalStars(activeProfile)
+    const prevUnlockedIds = new Set(
+      getUnlockedStickers(prevStarsTotal).map((s) => s.id),
+    )
+
+    const { nextProfile, earnedStars, newStarsAdded } =
+      recordMathBuildersThinkingCapCompletion(activeProfile, puzzleId, hintsUsed)
+
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+
+    const newStarsTotal = getTotalStars(nextProfile)
+    const newlyUnlockedStickers = getUnlockedStickers(newStarsTotal).filter(
+      (s) => !prevUnlockedIds.has(s.id),
+    )
+
+    return {
+      earnedStars,
+      newStarsAdded,
+      newlyUnlockedStickers,
+    }
+  }
+
+  const handleCompleteMathBuildersWarmup = (clearedSkillTags = []) => {
+    const prevStarsTotal = getTotalStars(activeProfile)
+    const prevUnlockedIds = new Set(
+      getUnlockedStickers(prevStarsTotal).map((s) => s.id),
+    )
+
+    const { nextProfile, bonusEarned } = recordMathBuildersWarmupCompletion(
+      activeProfile,
+      clearedSkillTags,
+    )
+
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+
+    const newStarsTotal = getTotalStars(nextProfile)
+    const newlyUnlockedStickers = getUnlockedStickers(newStarsTotal).filter(
+      (s) => !prevUnlockedIds.has(s.id),
+    )
+
+    return {
+      bonusEarned,
+      newlyUnlockedStickers,
+    }
+  }
+
   const totalStars = getTotalStars(activeProfile)
   const { mathNode, readingNode } = getCurrentFrontierNodes(activeProfile)
 
@@ -426,6 +545,19 @@ function App() {
             soundEnabled={rootState.soundEnabled}
             onEarnBonusStars={handleEarnBonusStars}
             onBack={() => setCurrentView('portal-reading')}
+          />
+        )
+
+      case 'math-builders':
+        return (
+          <MathBuildersAcademy
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onUpdatePrefs={handleUpdateMathBuildersPrefs}
+            onCompleteLesson={handleCompleteMathBuildersLesson}
+            onCompleteThinkingCap={handleCompleteThinkingCap}
+            onCompleteWarmup={handleCompleteMathBuildersWarmup}
+            onBack={() => setCurrentView('portal-math')}
           />
         )
 
@@ -614,6 +746,7 @@ function App() {
         onClose={() => setIsParentOpen(false)}
         profile={activeProfile}
         onUpdateProfile={updateActiveProfile}
+        onUpdateMathBuildersPrefs={handleUpdateMathBuildersPrefs}
         onResetProfileProgress={handleResetProfileProgress}
         onOpenProfilePicker={() => setCurrentView('profiles')}
       />

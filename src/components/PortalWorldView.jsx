@@ -1,6 +1,6 @@
 import { PORTAL_MODULES } from '../utils/portalConfig'
 import { MATH_TRACK, READING_TRACK } from '../utils/curriculumData'
-import { getCurrentFrontierNodes, isNodeUnlocked } from '../utils/storage'
+import { getCurrentFrontierNodes, getMathBuildersStars, isNodeUnlocked } from '../utils/storage'
 import { playSfx, speakText } from '../utils/soundManager'
 import './PortalWorldView.css'
 
@@ -148,11 +148,31 @@ function PortalWorldView({
       {portalId === 'math' && (
         <div className="portal-world-body">
           <section className="portal-section">
+            <h2 className="portal-section-heading">🧱 Structured Math Mastery</h2>
+            <div className="portal-quick-grid is-one">
+              <button
+                type="button"
+                className="portal-big-card portal-featured-card card-yellow"
+                onClick={() => launch('math-builders')}
+              >
+                <span className="pbc-emoji" aria-hidden="true">🧱</span>
+                <div className="pbc-copy">
+                  <span className="pbc-title">Math Builders Academy</span>
+                  <span className="pbc-sub">
+                    Structured Math • Build, See &amp; Master! ({getMathBuildersStars(profile)} ⭐ earned)
+                  </span>
+                </div>
+                <span className="pbc-pill">▶ Enter Academy</span>
+              </button>
+            </div>
+          </section>
+
+          <section className="portal-section">
             <h2 className="portal-section-heading">🎮 Quick Math Games</h2>
             <div className="portal-quick-grid is-three">
               <button
                 type="button"
-                className="portal-big-card card-yellow"
+                className="portal-big-card card-green"
                 onClick={() => launch('addition')}
               >
                 <span className="pbc-emoji" aria-hidden="true">➕</span>
@@ -182,16 +202,18 @@ function PortalWorldView({
             </div>
           </section>
 
-          <section className="portal-section">
-            <h2 className="portal-section-heading">🌟 Math Path</h2>
-            <SteppingStones
-              nodes={MATH_TRACK.filter((n) => n.tier === activeTierId)}
-              profile={profile}
-              frontierId={mathNode.id}
-              soundEnabled={soundEnabled}
-              onSelectNode={onSelectNode}
-            />
-          </section>
+          {profile?.mathBuildersProgress?.showLegacyMathPath && (
+            <section className="portal-section">
+              <h2 className="portal-section-heading">🌟 Legacy Math Path</h2>
+              <SteppingStones
+                nodes={MATH_TRACK.filter((n) => n.tier === activeTierId)}
+                profile={profile}
+                frontierId={mathNode.id}
+                soundEnabled={soundEnabled}
+                onSelectNode={onSelectNode}
+              />
+            </section>
+          )}
         </div>
       )}
 

@@ -7,6 +7,7 @@ import {
   STUDY_BUDDIES,
 } from '../utils/curriculumData'
 import {
+  getMathBuildersStars,
   getTotalStars,
   getUnlockedStickers,
   isDailyPracticeDoneToday,
@@ -39,10 +40,11 @@ function PortalHub({
 
   const getDoorStars = (doorId) => {
     if (doorId === 'math') {
-      return MATH_TRACK.reduce(
+      const legacyStars = MATH_TRACK.reduce(
         (sum, n) => sum + (profile?.nodeProgress?.[n.id]?.stars || 0),
         0,
       )
+      return legacyStars + getMathBuildersStars(profile)
     }
     if (doorId === 'reading') {
       return READING_TRACK.reduce(
