@@ -48,6 +48,30 @@
     "image": "/assets/nano/dino-ankylosaurus.png"
   },
   {
+    "id": "therizinosaurus",
+    "name": "Therizinosaurus",
+    "pronunciation": "THAIR-ih-ZINE-oh-SORE-us",
+    "meaning": "Scythe Lizard",
+    "category": "Plant-Eaters",
+    "diet": "Herbivore (Plants)",
+    "period": "Late Cretaceous",
+    "feature": "Fluffy feathered body and three giant curved claws as long as swords on each hand",
+    "funFact": "Even with the longest claws of any animal ever—up to 3 feet long—Therizinosaurus used them like garden rakes to grab tasty leaves!",
+    "image": "/assets/nano/dino-therizinosaurus.png"
+  },
+  {
+    "id": "iguanodon",
+    "name": "Iguanodon",
+    "pronunciation": "ih-GWAN-oh-don",
+    "meaning": "Iguana Tooth",
+    "category": "Plant-Eaters",
+    "diet": "Herbivore (Plants)",
+    "period": "Early Cretaceous",
+    "feature": "Big spiky thumbs that look like a permanent thumbs-up sign",
+    "funFact": "Iguanodon was one of the very first dinosaurs ever discovered, and it could walk on four legs or stand up on two!",
+    "image": "/assets/nano/dino-iguanodon.png"
+  },
+  {
     "id": "trex",
     "name": "Tyrannosaurus Rex",
     "pronunciation": "tie-RAN-oh-SORE-us REX",
@@ -96,6 +120,30 @@
     "image": "/assets/nano/dino-allosaurus.png"
   },
   {
+    "id": "carnotaurus",
+    "name": "Carnotaurus",
+    "pronunciation": "KAR-noh-TORE-us",
+    "meaning": "Meat-Eating Bull",
+    "category": "Meat-Eaters",
+    "diet": "Carnivore (Meat)",
+    "period": "Late Cretaceous",
+    "feature": "Two big curved bull horns on its forehead, a short snout, and super-tiny arms",
+    "funFact": "Carnotaurus had even tinier arms than T-Rex, and its long powerful legs made it one of the fastest big runners!",
+    "image": "/assets/nano/dino-carnotaurus.png"
+  },
+  {
+    "id": "dilophosaurus",
+    "name": "Dilophosaurus",
+    "pronunciation": "die-LOF-oh-SORE-us",
+    "meaning": "Two-Crested Lizard",
+    "category": "Meat-Eaters",
+    "diet": "Carnivore (Meat & Fish)",
+    "period": "Early Jurassic",
+    "feature": "Two tall, colorful half-moon crests side-by-side on top of its head",
+    "funFact": "Its twin head crests were thin and lightweight—scientists think they were brightly colored for showing off to other dinosaurs!",
+    "image": "/assets/nano/dino-dilophosaurus.png"
+  },
+  {
     "id": "parasaurolophus",
     "name": "Parasaurolophus",
     "pronunciation": "PAIR-uh-sore-OL-oh-fus",
@@ -142,5 +190,29 @@
     "feature": "Four wide paddle flippers and a long snake-like neck for swimming",
     "funFact": "Plesiosaurus flapped its four flippers like a sea turtle to glide gracefully underwater!",
     "image": "/assets/nano/dino-plesiosaurus.png"
+  },
+  {
+    "id": "mosasaurus",
+    "name": "Mosasaurus",
+    "pronunciation": "MOH-zah-SORE-us",
+    "meaning": "Meuse River Lizard",
+    "category": "Crested, Sky & Sea",
+    "diet": "Carnivore (Ocean Animals)",
+    "period": "Late Cretaceous",
+    "feature": "Giant toothed ocean jaws, short powerful neck, four flippers, and a crescent tail fin",
+    "funFact": "Mosasaurus was a giant sea reptile longer than a school bus that breathed air at the surface like a whale!",
+    "image": "/assets/nano/dino-mosasaurus.png"
+  },
+  {
+    "id": "archaeopteryx",
+    "name": "Archaeopteryx",
+    "pronunciation": "AR-kee-OP-ter-iks",
+    "meaning": "Ancient Wing",
+    "category": "Crested, Sky & Sea",
+    "diet": "Carnivore (Insects & Small Prey)",
+    "period": "Late Jurassic",
+    "feature": "Wide colorful bird-feathered wings with tiny wing claws and a long feathered tail",
+    "funFact": "Archaeopteryx was about the size of a crow and is one of the earliest known feathered dinosaurs that could glide and fly!",
+    "image": "/assets/nano/dino-archaeopteryx.png"
   }
 ]

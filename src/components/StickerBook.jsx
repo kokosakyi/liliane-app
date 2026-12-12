@@ -19,7 +19,7 @@ function StickerBook({ appState, onBack }) {
     <div className="sticker-book-section">
       <div className="section-header">
         <button type="button" className="btn btn-back btn-small" onClick={onBack}>
-          ← Back
+          🏠 Back to Doors
         </button>
         <h2 className="section-title">⭐ {appState.childName}’s Sticker Book</h2>
         <div className="score-badge">

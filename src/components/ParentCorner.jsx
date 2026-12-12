@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { GRADE_TIERS, MATH_TRACK, READING_TRACK, STUDY_BUDDIES } from '../utils/curriculumData'
 import { LESSON_1_CHAPTERS } from '../utils/chessLessons'
+import { SLIDER_PUZZLES } from '../utils/sliderPuzzleData'
 import { getTotalStars } from '../utils/storage'
 
 function ParentCorner({
@@ -70,6 +71,9 @@ function ParentCorner({
   const chessMasteredCount = LESSON_1_CHAPTERS.filter(
     (c) => (profile.chessProgress?.completedChapters?.[c.id] || 0) > 0,
   ).length
+  const sliderSolvedCount = SLIDER_PUZZLES.filter(
+    (p) => (profile.sliderProgress?.solvedPuzzles?.[p.id]?.solves || 0) > 0,
+  ).length
 
   return (
     <dialog
@@ -133,6 +137,12 @@ function ParentCorner({
               ♟️ {chessMasteredCount}/{LESSON_1_CHAPTERS.length}
             </div>
             <div className="stat-lbl">Chess Lesson 1</div>
+          </div>
+          <div className="parent-stat-card">
+            <div className="stat-val">
+              🧩 {sliderSolvedCount}/{SLIDER_PUZZLES.length}
+            </div>
+            <div className="stat-lbl">Slider Puzzles</div>
           </div>
         </div>
 

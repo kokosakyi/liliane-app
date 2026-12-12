@@ -74,7 +74,7 @@ function ChessAcademy({
             onBack?.()
           }}
         >
-          ← Back
+          🏠 Back to Doors
         </button>
 
         <h1 className="chess-hub-title">♟️ Chess Kingdom Academy</h1>

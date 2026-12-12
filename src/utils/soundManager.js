@@ -20,7 +20,7 @@ function getAudioContext() {
 
 /**
  * Play subtle synthesized sound effects using Web Audio API
- * @param {'tap' | 'correct' | 'wrong' | 'star' | 'fanfare'} type
+ * @param {'tap' | 'correct' | 'wrong' | 'star' | 'fanfare' | 'portal'} type
  * @param {boolean} enabled
  */
 export function playSfx(type, enabled = true) {
@@ -84,6 +84,35 @@ export function playSfx(type, enabled = true) {
         gain.connect(ctx.destination)
         osc.start(now + i * 0.1)
         osc.stop(now + i * 0.1 + 0.36)
+      })
+    } else if (type === 'portal') {
+      const notes = [392.0, 493.88, 587.33, 783.99, 987.77] // G4, B4, D5, G5, B5
+      notes.forEach((freq, i) => {
+        const start = now + i * 0.065
+        const oscMain = ctx.createOscillator()
+        const oscHarm = ctx.createOscillator()
+        const gainMain = ctx.createGain()
+        const gainHarm = ctx.createGain()
+
+        oscMain.type = 'sine'
+        oscMain.frequency.setValueAtTime(freq, start)
+        gainMain.gain.setValueAtTime(0.11, start)
+        gainMain.gain.exponentialRampToValueAtTime(0.001, start + 0.38)
+
+        oscHarm.type = 'triangle'
+        oscHarm.frequency.setValueAtTime(freq * 2, start)
+        gainHarm.gain.setValueAtTime(0.035, start)
+        gainHarm.gain.exponentialRampToValueAtTime(0.001, start + 0.28)
+
+        oscMain.connect(gainMain)
+        gainMain.connect(ctx.destination)
+        oscHarm.connect(gainHarm)
+        gainHarm.connect(ctx.destination)
+
+        oscMain.start(start)
+        oscMain.stop(start + 0.4)
+        oscHarm.start(start)
+        oscHarm.stop(start + 0.3)
       })
     }
   } catch {
@@ -170,13 +199,15 @@ export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
   const audio = new Audio(`/assets/chess/audio/${clipId}.wav`)
   activeVoiceAudio = audio
 
-  const fallback = () => {
+  const handleLoadError = () => {
+    // Ignore errors from audio elements that were already stopped or superseded
+    if (activeVoiceAudio !== audio) return
     missingClipCache.add(clipId)
-    if (activeVoiceAudio === audio) activeVoiceAudio = null
+    activeVoiceAudio = null
     if (fallbackText) speakText(fallbackText, speechOptions)
   }
 
-  audio.addEventListener('error', fallback, { once: true })
+  audio.addEventListener('error', handleLoadError, { once: true })
   audio.addEventListener(
     'ended',
     () => {
@@ -185,7 +216,20 @@ export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
     { once: true },
   )
 
-  audio.play().catch(fallback)
+  const playPromise = audio.play()
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch((err) => {
+      // Interrupted by stopVoice() or React StrictMode double-mount — do NOT blacklist!
+      if (activeVoiceAudio !== audio || err?.name === 'AbortError') return
+      // Browser autoplay restriction before user gesture — do NOT blacklist!
+      if (err?.name === 'NotAllowedError') {
+        activeVoiceAudio = null
+        return
+      }
+      // Genuine unsupported/missing source error
+      handleLoadError()
+    })
+  }
 }
 
 export function spellOutWord(word) {

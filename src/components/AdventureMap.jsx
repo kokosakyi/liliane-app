@@ -17,6 +17,7 @@ function AdventureMap({
   onOpenCountries,
   onOpenDinosaurs,
   onOpenChess,
+  onOpenSlider,
 }) {
   const [selectedTrack, setSelectedTrack] = useState('math') // 'math' | 'reading'
   const [showAllTiers, setShowAllTiers] = useState(false)
@@ -166,6 +167,20 @@ function AdventureMap({
           >
             <span>♟️</span>
             <span>Chess Academy</span>
+          </button>
+        )}
+
+        {onOpenSlider && (
+          <button
+            type="button"
+            className="track-tab-btn track-tab-slider"
+            onClick={() => {
+              playSfx('tap', soundEnabled)
+              onOpenSlider()
+            }}
+          >
+            <span>🧩</span>
+            <span>Sliding Puzzles</span>
           </button>
         )}
 

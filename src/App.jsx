@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
-import Home from './components/Home'
+import PortalHub from './components/PortalHub'
+import PortalWorldView from './components/PortalWorldView'
 import Addition from './components/Addition'
 import Subtraction from './components/Subtraction'
 import StoryProblems from './components/StoryProblems'
-import Countries from './components/Countries'
-import Dinosaurs from './components/Dinosaurs'
+import CountryLearning from './components/CountryLearning'
+import FlagQuiz from './components/FlagQuiz'
+import DinosaurLearning from './components/DinosaurLearning'
+import DinosaurQuiz from './components/DinosaurQuiz'
 import Spelling from './components/Spelling'
 import ChessAcademy from './components/chess/ChessAcademy'
-import AdventureMap from './components/AdventureMap'
+import SliderPuzzles from './components/slider/SliderPuzzles'
 import SkillSession from './components/SkillSession'
 import StickerBook from './components/StickerBook'
 import ParentCorner from './components/ParentCorner'
 import ProfilePicker from './components/ProfilePicker'
-import { MATH_TRACK, READING_TRACK, STUDY_BUDDIES } from './utils/curriculumData'
+import { GRADE_TIERS, MATH_TRACK, READING_TRACK, STUDY_BUDDIES } from './utils/curriculumData'
 import {
   createProfile,
   getActiveProfile,
@@ -23,8 +26,10 @@ import {
   recordBonusSessionCompletion,
   recordChessChapterCompletion,
   recordNodeCompletion,
+  recordSliderPuzzleCompletion,
   saveRootState,
   updateChessPreferences,
+  updateSliderPreferences,
 } from './utils/storage'
 import { playSfx } from './utils/soundManager'
 
@@ -33,7 +38,6 @@ function App() {
   // Launch on the "Who's Learning Today?" Profile Picker screen
   const [currentView, setCurrentView] = useState('profiles')
   const [activeNodeId, setActiveNodeId] = useState('math-1')
-  const [difficulty, setDifficulty] = useState(2)
   const [isParentOpen, setIsParentOpen] = useState(false)
 
   useEffect(() => {
@@ -41,6 +45,10 @@ function App() {
   }, [rootState])
 
   const activeProfile = getActiveProfile(rootState)
+  const activeTierId = activeProfile.selectedTier || 2
+  const difficulty = activeTierId
+  const activeTier =
+    GRADE_TIERS.find((t) => t.id === activeTierId) || GRADE_TIERS[1]
   const activeBuddy =
     STUDY_BUDDIES.find((b) => b.id === activeProfile.buddyId) || STUDY_BUDDIES[0]
 
@@ -60,8 +68,7 @@ function App() {
       ...prev,
       activeProfileId: chosen.id,
     }))
-    setDifficulty(chosen.selectedTier || 2)
-    setCurrentView('map')
+    setCurrentView('portals')
   }
 
   const handleSaveProfile = (profileDraft) => {
@@ -118,6 +125,10 @@ function App() {
       chessProgress: {
         ...(activeProfile.chessProgress || {}),
         completedChapters: {},
+      },
+      sliderProgress: {
+        ...(activeProfile.sliderProgress || {}),
+        solvedPuzzles: {},
       },
     })
   }
@@ -233,6 +244,48 @@ function App() {
     }
   }
 
+  const handleUpdateSliderPrefs = (patch) => {
+    const nextProfile = updateSliderPreferences(activeProfile, patch)
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+  }
+
+  const handleCompleteSliderPuzzle = (puzzleId, gridSize, moves, earnedStars = 2) => {
+    const prevStarsTotal = getTotalStars(activeProfile)
+    const prevUnlockedIds = new Set(
+      getUnlockedStickers(prevStarsTotal).map((s) => s.id),
+    )
+
+    const { nextProfile, newStarsAdded } = recordSliderPuzzleCompletion(
+      activeProfile,
+      puzzleId,
+      gridSize,
+      moves,
+      earnedStars,
+    )
+
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+
+    const newStarsTotal = getTotalStars(nextProfile)
+    const newlyUnlockedStickers = getUnlockedStickers(newStarsTotal).filter(
+      (s) => !prevUnlockedIds.has(s.id),
+    )
+
+    return {
+      newStarsAdded,
+      newlyUnlockedStickers,
+    }
+  }
+
   const totalStars = getTotalStars(activeProfile)
   const { mathNode, readingNode } = getCurrentFrontierNodes(activeProfile)
 
@@ -269,7 +322,11 @@ function App() {
               setActiveNodeId(nextId)
               setCurrentView('skill')
             }}
-            onBack={() => setCurrentView('map')}
+            onBack={() =>
+              setCurrentView(
+                activeNodeId.startsWith('math-') ? 'portal-math' : 'portal-reading',
+              )
+            }
           />
         )
 
@@ -284,7 +341,7 @@ function App() {
             buddyId={activeProfile.buddyId}
             soundEnabled={rootState.soundEnabled}
             onCompleteDaily={handleCompleteDaily}
-            onBack={() => setCurrentView('map')}
+            onBack={() => setCurrentView('portals')}
           />
         )
 
@@ -292,25 +349,35 @@ function App() {
         return (
           <StickerBook
             appState={activeProfile}
-            onBack={() => setCurrentView('map')}
+            onBack={() => setCurrentView('portals')}
           />
         )
 
-      case 'library':
+      case 'portal-math':
+      case 'portal-reading':
+      case 'portal-dinosaurs':
+      case 'portal-countries': {
+        const portalId = currentView.replace('portal-', '')
         return (
-          <Home
-            onSelectSection={(sec) => setCurrentView(sec)}
-            difficulty={difficulty}
-            onDifficultyChange={setDifficulty}
-            onGoToAdventure={() => setCurrentView('map')}
+          <PortalWorldView
+            portalId={portalId}
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onBackToDoors={() => setCurrentView('portals')}
+            onSelectNode={(id) => {
+              setActiveNodeId(id)
+              setCurrentView('skill')
+            }}
+            onLaunchActivity={(act) => setCurrentView(act)}
           />
         )
+      }
 
       case 'addition':
         return (
           <Addition
             difficulty={difficulty}
-            onBack={() => setCurrentView('library')}
+            onBack={() => setCurrentView('portal-math')}
           />
         )
 
@@ -318,7 +385,7 @@ function App() {
         return (
           <Subtraction
             difficulty={difficulty}
-            onBack={() => setCurrentView('library')}
+            onBack={() => setCurrentView('portal-math')}
           />
         )
 
@@ -326,19 +393,30 @@ function App() {
         return (
           <StoryProblems
             difficulty={difficulty}
-            onBack={() => setCurrentView('library')}
+            onBack={() => setCurrentView('portal-math')}
           />
         )
 
-      case 'countries':
-        return <Countries onBack={() => setCurrentView('library')} />
+      case 'country-learn':
+        return <CountryLearning onBack={() => setCurrentView('portal-countries')} />
 
-      case 'dinosaurs':
+      case 'flag-quiz':
+        return <FlagQuiz onBack={() => setCurrentView('portal-countries')} />
+
+      case 'dinosaur-learn':
         return (
-          <Dinosaurs
+          <DinosaurLearning
+            soundEnabled={rootState.soundEnabled}
+            onBack={() => setCurrentView('portal-dinosaurs')}
+          />
+        )
+
+      case 'dinosaur-quiz':
+        return (
+          <DinosaurQuiz
             soundEnabled={rootState.soundEnabled}
             onEarnBonusStars={handleEarnBonusStars}
-            onBack={() => setCurrentView('library')}
+            onBack={() => setCurrentView('portal-dinosaurs')}
           />
         )
 
@@ -347,7 +425,7 @@ function App() {
           <Spelling
             soundEnabled={rootState.soundEnabled}
             onEarnBonusStars={handleEarnBonusStars}
-            onBack={() => setCurrentView('library')}
+            onBack={() => setCurrentView('portal-reading')}
           />
         )
 
@@ -358,28 +436,30 @@ function App() {
             soundEnabled={rootState.soundEnabled}
             onUpdateChessPrefs={handleUpdateChessPrefs}
             onCompleteChessChapter={handleCompleteChessChapter}
-            onBack={() => setCurrentView('map')}
+            onBack={() => setCurrentView('portals')}
           />
         )
 
-      case 'map':
-      default:
+      case 'slider':
         return (
-          <AdventureMap
+          <SliderPuzzles
             profile={activeProfile}
             soundEnabled={rootState.soundEnabled}
-            onSelectTier={(tierId) => {
-              updateActiveProfile({ selectedTier: tierId })
-              setDifficulty(tierId)
-            }}
-            onSelectNode={(id) => {
-              setActiveNodeId(id)
-              setCurrentView('skill')
-            }}
+            onUpdateSliderPrefs={handleUpdateSliderPrefs}
+            onCompleteSliderPuzzle={handleCompleteSliderPuzzle}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'portals':
+      default:
+        return (
+          <PortalHub
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onEnterPortal={(door) => setCurrentView(door.view)}
             onStartDailyPractice={() => setCurrentView('daily')}
-            onOpenCountries={() => setCurrentView('countries')}
-            onOpenDinosaurs={() => setCurrentView('dinosaurs')}
-            onOpenChess={() => setCurrentView('chess')}
+            onOpenStickers={() => setCurrentView('stickers')}
           />
         )
     }
@@ -411,74 +491,32 @@ function App() {
               <span className="hud-caret">▾</span>
             </button>
 
-            <button
-              type="button"
-              className={`hud-tab-btn ${
-                currentView === 'map' || currentView === 'skill' ? 'active' : ''
-              }`}
-              onClick={() => {
-                playSfx('tap', rootState.soundEnabled)
-                setCurrentView('map')
-              }}
-            >
-              🗺️ Adventure
-            </button>
-
-            <button
-              type="button"
-              className={`hud-tab-btn ${currentView === 'daily' ? 'active' : ''}`}
-              onClick={() => {
-                playSfx('tap', rootState.soundEnabled)
-                setCurrentView('daily')
-              }}
-            >
-              ⚡ Daily
-            </button>
-
-            <button
-              type="button"
-              className={`hud-tab-btn ${currentView === 'chess' ? 'active' : ''}`}
-              onClick={() => {
-                playSfx('tap', rootState.soundEnabled)
-                setCurrentView('chess')
-              }}
-            >
-              ♟️ Chess
-            </button>
-
-            <button
-              type="button"
-              className={`hud-tab-btn ${
-                [
-                  'library',
-                  'addition',
-                  'subtraction',
-                  'story',
-                  'spelling',
-                  'countries',
-                  'dinosaurs',
-                ].includes(currentView)
-                  ? 'active'
-                  : ''
-              }`}
-              onClick={() => {
-                playSfx('tap', rootState.soundEnabled)
-                setCurrentView('library')
-              }}
-            >
-              📚 Library
-            </button>
-
-            <button
-              type="button"
-              className={`hud-tab-btn ${currentView === 'stickers' ? 'active' : ''}`}
-              onClick={() => {
-                playSfx('tap', rootState.soundEnabled)
-                setCurrentView('stickers')
-              }}
-            >
-              ⭐ Stickers
-            </button>
+            {currentView !== 'portals' && currentView !== 'profiles' ? (
+              <button
+                type="button"
+                className="hud-home-doors-btn"
+                onClick={() => {
+                  playSfx('tap', rootState.soundEnabled)
+                  setCurrentView('portals')
+                }}
+              >
+                <span aria-hidden="true">🏠</span>
+                <span>Back to Doors</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`hud-home-doors-btn is-at-home`}
+                onClick={() => {
+                  playSfx('tap', rootState.soundEnabled)
+                  setCurrentView('portals')
+                }}
+                aria-current={currentView === 'portals' ? 'page' : undefined}
+              >
+                <span aria-hidden="true">🚪</span>
+                <span>Magic Doors</span>
+              </button>
+            )}
           </div>
 
           <div className="hud-status-pills">
@@ -493,6 +531,15 @@ function App() {
               title="Open Sticker Book"
             >
               ⭐ {totalStars}
+            </button>
+
+            <button
+              type="button"
+              className="hud-tier-badge"
+              onClick={() => setIsParentOpen(true)}
+              title="Parent Setting: Change Grade Tier"
+            >
+              T{activeTier.id} &bull; {activeTier.badge}
             </button>
 
             <button

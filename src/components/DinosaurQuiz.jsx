@@ -17,7 +17,7 @@ function DinosaurQuiz({ onBack, soundEnabled = true, onEarnBonusStars }) {
 
   const startQuiz = useCallback(() => {
     playSfx('tap', soundEnabled)
-    const count = selectedCategory === 'All' ? 8 : 4
+    const count = selectedCategory === 'All' ? 10 : 6
     const newQuestions = generateDinoQuizBatch(quizType, selectedCategory, count)
     if (newQuestions.length > 0) {
       setQuestions(newQuestions)

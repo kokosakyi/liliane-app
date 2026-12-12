@@ -10,6 +10,13 @@ export const DEFAULT_CHESS_PROGRESS = {
   autoRead: true,
 }
 
+export const DEFAULT_SLIDER_PROGRESS = {
+  gridSize: null,
+  maxSlides: null,
+  showTileNumbers: false,
+  solvedPuzzles: {},
+}
+
 export function createProfile({
   id = `learner-${Date.now()}`,
   childName = 'Learner',
@@ -20,6 +27,7 @@ export function createProfile({
   streak = { count: 0, lastCompletedDate: null },
   nodeProgress = {},
   chessProgress = { ...DEFAULT_CHESS_PROGRESS },
+  sliderProgress = { ...DEFAULT_SLIDER_PROGRESS },
 } = {}) {
   return {
     id,
@@ -34,6 +42,11 @@ export function createProfile({
       ...DEFAULT_CHESS_PROGRESS,
       ...chessProgress,
       completedChapters: { ...(chessProgress?.completedChapters || {}) },
+    },
+    sliderProgress: {
+      ...DEFAULT_SLIDER_PROGRESS,
+      ...sliderProgress,
+      solvedPuzzles: { ...(sliderProgress?.solvedPuzzles || {}) },
     },
   }
 }
@@ -136,7 +149,10 @@ export function getTotalStars(profile) {
   const chessStars = Object.values(
     profile.chessProgress?.completedChapters || {},
   ).reduce((sum, stars) => sum + (stars || 0), 0)
-  return nodeStars + chessStars + (profile.bonusStars || 0)
+  const sliderStars = Object.values(
+    profile.sliderProgress?.solvedPuzzles || {},
+  ).reduce((sum, item) => sum + (item?.stars || 0), 0)
+  return nodeStars + chessStars + sliderStars + (profile.bonusStars || 0)
 }
 
 export function getUnlockedStickers(totalStars) {
@@ -300,5 +316,61 @@ export function recordChessChapterCompletion(profile, chapterId, earnedStars) {
       },
     },
     newStarsAdded: Math.max(0, bestStars - existingStars),
+  }
+}
+
+export function updateSliderPreferences(profile, patch) {
+  const prev = profile?.sliderProgress || DEFAULT_SLIDER_PROGRESS
+  return {
+    ...profile,
+    sliderProgress: {
+      ...DEFAULT_SLIDER_PROGRESS,
+      ...prev,
+      ...patch,
+      solvedPuzzles: { ...(prev.solvedPuzzles || {}) },
+    },
+  }
+}
+
+export function recordSliderPuzzleCompletion(
+  profile,
+  puzzleId,
+  gridSize,
+  moves,
+  earnedStars = 2,
+) {
+  const prev = profile?.sliderProgress || DEFAULT_SLIDER_PROGRESS
+  const existing = prev.solvedPuzzles?.[puzzleId] || {
+    stars: 0,
+    solves: 0,
+    bestMovesBySize: {},
+  }
+  const sizeKey = String(gridSize)
+  const prevBest = existing.bestMovesBySize?.[sizeKey]
+  const nextBest =
+    typeof prevBest === 'number' ? Math.min(prevBest, moves) : moves
+  const bestStars = Math.max(existing.stars || 0, earnedStars)
+
+  return {
+    nextProfile: {
+      ...profile,
+      streak: updateStreakOnActivity(profile.streak),
+      sliderProgress: {
+        ...DEFAULT_SLIDER_PROGRESS,
+        ...prev,
+        solvedPuzzles: {
+          ...(prev.solvedPuzzles || {}),
+          [puzzleId]: {
+            stars: bestStars,
+            solves: (existing.solves || 0) + 1,
+            bestMovesBySize: {
+              ...(existing.bestMovesBySize || {}),
+              [sizeKey]: nextBest,
+            },
+          },
+        },
+      },
+    },
+    newStarsAdded: Math.max(0, bestStars - (existing.stars || 0)),
   }
 }

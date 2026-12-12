@@ -1,0 +1,309 @@
+import { PORTAL_MODULES } from '../utils/portalConfig'
+import { MATH_TRACK, READING_TRACK } from '../utils/curriculumData'
+import { getCurrentFrontierNodes, isNodeUnlocked } from '../utils/storage'
+import { playSfx, speakText } from '../utils/soundManager'
+import './PortalWorldView.css'
+
+function SteppingStones({
+  nodes,
+  profile,
+  frontierId,
+  soundEnabled,
+  onSelectNode,
+}) {
+  return (
+    <div className="portal-stones-grid">
+      {nodes.map((node) => {
+        const stars = profile?.nodeProgress?.[node.id]?.stars || 0
+        const unlocked = isNodeUnlocked(node.id, profile)
+        const isCurrent = node.id === frontierId
+
+        return (
+          <div
+            key={node.id}
+            className={`portal-stone-card ${
+              !unlocked
+                ? 'is-locked'
+                : stars === 3
+                  ? 'is-mastered'
+                  : isCurrent
+                    ? 'is-frontier'
+                    : 'is-open'
+            }`}
+          >
+            <button
+              type="button"
+              className="portal-stone-speaker"
+              onClick={(e) => {
+                e.stopPropagation()
+                speakText(`${node.title}. ${node.description}`)
+              }}
+              aria-label={`Listen to ${node.title}`}
+              title={`Listen: ${node.title}`}
+            >
+              🔊
+            </button>
+
+            <button
+              type="button"
+              className="portal-stone-trigger"
+              disabled={!unlocked}
+              onClick={() => {
+                if (!unlocked) return
+                playSfx('tap', soundEnabled)
+                onSelectNode?.(node.id)
+              }}
+            >
+              <div
+                className="portal-stone-circle"
+                style={{ backgroundColor: node.color }}
+              >
+                <span>{unlocked ? node.icon : '🔒'}</span>
+              </div>
+
+              <div className="portal-stone-title">{node.title}</div>
+
+              <div
+                className="portal-stone-stars"
+                aria-label={`${stars} out of 3 stars`}
+              >
+                {[1, 2, 3].map((s) => (
+                  <span key={s} className={s <= stars ? 'lit' : 'dim'}>
+                    {s <= stars ? '⭐' : '☆'}
+                  </span>
+                ))}
+              </div>
+
+              <div className="portal-stone-cta">
+                {!unlocked
+                  ? '🔒 Locked'
+                  : isCurrent
+                    ? '▶ Play Next'
+                    : stars === 3
+                      ? '👑 Replay'
+                      : '▶ Play'}
+              </div>
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function PortalWorldView({
+  portalId,
+  profile,
+  soundEnabled = true,
+  onBackToDoors,
+  onSelectNode,
+  onLaunchActivity,
+}) {
+  const portalMeta =
+    PORTAL_MODULES.find((p) => p.id === portalId) || PORTAL_MODULES[0]
+  const activeTierId = profile?.selectedTier || 2
+  const { mathNode, readingNode } = getCurrentFrontierNodes(profile)
+
+  const launch = (activityId) => {
+    playSfx('tap', soundEnabled)
+    onLaunchActivity?.(activityId)
+  }
+
+  return (
+    <div
+      className="portal-world-view"
+      style={{
+        '--world-glow-1': portalMeta.glowPrimary,
+        '--world-glow-2': portalMeta.glowSecondary,
+      }}
+    >
+      {/* Shared Portal Room Header */}
+      <div
+        className="portal-room-hero"
+        style={{ backgroundImage: `url(${portalMeta.vortexImage})` }}
+      >
+        <div className="portal-room-hero-overlay">
+          <div className="portal-room-spacer" aria-hidden="true" />
+
+          <div className="portal-room-heading">
+            <span className="portal-room-icon" aria-hidden="true">
+              {portalMeta.icon}
+            </span>
+            <h1 className="portal-room-title">{portalMeta.worldTitle}</h1>
+          </div>
+
+          <button
+            type="button"
+            className="btn-icon-speaker portal-room-speak"
+            onClick={() => speakText(`Welcome to ${portalMeta.worldTitle}! Pick what you want to play.`)}
+            aria-label={`Listen to ${portalMeta.worldTitle}`}
+            title="Listen"
+          >
+            🔊
+          </button>
+        </div>
+      </div>
+
+      {/* MATH WORLD SUB-ITEMS */}
+      {portalId === 'math' && (
+        <div className="portal-world-body">
+          <section className="portal-section">
+            <h2 className="portal-section-heading">🎮 Quick Math Games</h2>
+            <div className="portal-quick-grid is-three">
+              <button
+                type="button"
+                className="portal-big-card card-yellow"
+                onClick={() => launch('addition')}
+              >
+                <span className="pbc-emoji" aria-hidden="true">➕</span>
+                <span className="pbc-title">Addition</span>
+                <span className="pbc-pill">▶ Play</span>
+              </button>
+
+              <button
+                type="button"
+                className="portal-big-card card-pink"
+                onClick={() => launch('subtraction')}
+              >
+                <span className="pbc-emoji" aria-hidden="true">➖</span>
+                <span className="pbc-title">Subtraction</span>
+                <span className="pbc-pill">▶ Play</span>
+              </button>
+
+              <button
+                type="button"
+                className="portal-big-card card-blue"
+                onClick={() => launch('story')}
+              >
+                <span className="pbc-emoji" aria-hidden="true">📖</span>
+                <span className="pbc-title">Story Math</span>
+                <span className="pbc-pill">▶ Play</span>
+              </button>
+            </div>
+          </section>
+
+          <section className="portal-section">
+            <h2 className="portal-section-heading">🌟 Math Path</h2>
+            <SteppingStones
+              nodes={MATH_TRACK.filter((n) => n.tier === activeTierId)}
+              profile={profile}
+              frontierId={mathNode.id}
+              soundEnabled={soundEnabled}
+              onSelectNode={onSelectNode}
+            />
+          </section>
+        </div>
+      )}
+
+      {/* READING WORLD SUB-ITEMS */}
+      {portalId === 'reading' && (
+        <div className="portal-world-body">
+          <section className="portal-section">
+            <h2 className="portal-section-heading">🎤 Word Play</h2>
+            <div className="portal-quick-grid is-one">
+              <button
+                type="button"
+                className="portal-big-card portal-featured-card card-purple"
+                onClick={() => launch('spelling')}
+              >
+                <span className="pbc-emoji" aria-hidden="true">🎤</span>
+                <div className="pbc-copy">
+                  <span className="pbc-title">Spelling Jam</span>
+                  <span className="pbc-sub">Build fun picture words with tiles!</span>
+                </div>
+                <span className="pbc-pill">▶ Play</span>
+              </button>
+            </div>
+          </section>
+
+          <section className="portal-section">
+            <h2 className="portal-section-heading">🌟 Reading Path</h2>
+            <SteppingStones
+              nodes={READING_TRACK.filter((n) => n.tier === activeTierId)}
+              profile={profile}
+              frontierId={readingNode.id}
+              soundEnabled={soundEnabled}
+              onSelectNode={onSelectNode}
+            />
+          </section>
+        </div>
+      )}
+
+      {/* DINO WORLD SUB-ITEMS */}
+      {portalId === 'dinosaurs' && (
+        <div className="portal-world-body is-centered">
+          <div className="portal-duo-grid">
+            <button
+              type="button"
+              className="portal-showcase-card card-green"
+              onClick={() => launch('dinosaur-learn')}
+            >
+              <div className="psc-art-wrap">
+                <img
+                  src="/assets/nano/dino-trex.png"
+                  alt="T-Rex dinosaur"
+                  className="psc-art-img"
+                />
+                <span className="psc-corner-badge" aria-hidden="true">📚</span>
+              </div>
+              <span className="psc-title">Meet Dinosaurs</span>
+              <span className="psc-cta">▶ Explore</span>
+            </button>
+
+            <button
+              type="button"
+              className="portal-showcase-card card-yellow"
+              onClick={() => launch('dinosaur-quiz')}
+            >
+              <div className="psc-art-wrap">
+                <img
+                  src="/assets/nano/dino-triceratops.png"
+                  alt="Triceratops dinosaur"
+                  className="psc-art-img"
+                />
+                <span className="psc-corner-badge" aria-hidden="true">🎯</span>
+              </div>
+              <span className="psc-title">Dino Quiz</span>
+              <span className="psc-cta">▶ Play</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* FLAGS WORLD SUB-ITEMS */}
+      {portalId === 'countries' && (
+        <div className="portal-world-body is-centered">
+          <div className="portal-duo-grid">
+            <button
+              type="button"
+              className="portal-showcase-card card-blue"
+              onClick={() => launch('country-learn')}
+            >
+              <div className="psc-emoji-stage">
+                <span className="psc-stage-main" aria-hidden="true">🗺️</span>
+                <span className="psc-stage-float" aria-hidden="true">🌍</span>
+              </div>
+              <span className="psc-title">Explore Flags</span>
+              <span className="psc-cta">▶ Explore</span>
+            </button>
+
+            <button
+              type="button"
+              className="portal-showcase-card card-yellow"
+              onClick={() => launch('flag-quiz')}
+            >
+              <div className="psc-emoji-stage">
+                <span className="psc-stage-main" aria-hidden="true">🎯</span>
+                <span className="psc-stage-float" aria-hidden="true">🏆</span>
+              </div>
+              <span className="psc-title">Flag Quiz</span>
+              <span className="psc-cta">▶ Play</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default PortalWorldView

@@ -102,6 +102,15 @@ function Home({
           Chess Academy
         </button>
 
+        <button
+          type="button"
+          className="btn btn-blue section-btn"
+          onClick={() => onSelectSection('slider')}
+        >
+          <span className="icon">🧩</span>
+          Sliding Puzzles
+        </button>
+
         {onGoToAdventure && (
           <button
             type="button"
