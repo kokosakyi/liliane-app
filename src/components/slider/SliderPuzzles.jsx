@@ -115,6 +115,7 @@ function SliderPuzzles({
   const solvedPuzzles = prefs.solvedPuzzles || {}
 
   const [activePuzzleId, setActivePuzzleId] = useState(null)
+  const [selectedCategory, setSelectedCategory] = useState('All')
   const [board, setBoard] = useState(() => scrambleBoard(gridSize, maxSlides).board)
   const [history, setHistory] = useState([])
   const [moves, setMoves] = useState(0)
@@ -123,6 +124,15 @@ function SliderPuzzles({
 
   const activePuzzle = SLIDER_PUZZLES.find((p) => p.id === activePuzzleId) || null
   const puzzleSolved = activePuzzle ? isSolved(board) : false
+
+  const categories = [
+    'All',
+    ...Array.from(new Set(SLIDER_PUZZLES.map((p) => p.category))),
+  ]
+  const visiblePuzzles =
+    selectedCategory === 'All'
+      ? SLIDER_PUZZLES
+      : SLIDER_PUZZLES.filter((p) => p.category === selectedCategory)
 
   const solvedCount = SLIDER_PUZZLES.filter(
     (p) => (solvedPuzzles[p.id]?.solves || 0) > 0,
@@ -502,9 +512,37 @@ function SliderPuzzles({
         />
       </div>
 
-      {/* 10-Puzzle Gallery Grid */}
+      {/* Category Filter Bar */}
+      <div className="slider-category-bar" role="tablist" aria-label="Puzzle categories">
+        {categories.map((cat) => {
+          const count =
+            cat === 'All'
+              ? SLIDER_PUZZLES.length
+              : SLIDER_PUZZLES.filter((p) => p.category === cat).length
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === cat}
+              className={`slider-cat-pill ${
+                selectedCategory === cat ? 'active' : ''
+              }`}
+              onClick={() => {
+                playSfx('tap', soundEnabled)
+                setSelectedCategory(cat)
+              }}
+            >
+              <span>{cat}</span>
+              <span className="slider-cat-count">{count}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Puzzle Gallery Grid */}
       <div className="slider-gallery-grid">
-        {SLIDER_PUZZLES.map((puzzle) => {
+        {visiblePuzzles.map((puzzle) => {
           const stats = solvedPuzzles[puzzle.id]
           const isDone = (stats?.solves || 0) > 0
           const bestForSize = stats?.bestMovesBySize?.[String(gridSize)]
