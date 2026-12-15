@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   ALPHABET_TILES,
   GRID_META,
@@ -16,6 +16,54 @@ import {
 import { playSfx, speakText } from '../../utils/soundManager'
 import SliderBoard from './SliderBoard'
 import './SliderPuzzles.css'
+
+let supportsDisplayTransition
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition
+  if (
+    typeof window === 'undefined' ||
+    !window.CSS?.supports?.('transition-behavior', 'allow-discrete') ||
+    !document.body
+  ) {
+    return false
+  }
+  const probe = document.createElement('div')
+  probe.style.cssText =
+    'transition: display 1s allow-discrete !important; display: block;'
+  document.body.appendChild(probe)
+  getComputedStyle(probe).display
+  probe.style.display = 'none'
+  supportsDisplayTransition = getComputedStyle(probe).display === 'block'
+  probe.remove()
+  return supportsDisplayTransition
+}
+
+function supportsTopLayerExit() {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay())
+  )
+}
+
+async function closeTopLayer(dialog) {
+  if (!dialog || !dialog.open) return
+  if (!supportsTopLayerExit()) {
+    if (dialog.hasAttribute('data-closing')) return
+    dialog.setAttribute('data-closing', '')
+    const animations = dialog.getAnimations({ subtree: true })
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ])
+    }
+    if (!dialog.hasAttribute('data-closing')) return
+    dialog.removeAttribute('data-closing')
+  }
+  if (dialog.open) {
+    dialog.close()
+  }
+}
 
 function MaxSlidesControl({ value, maxCap, onChange, compact = false }) {
   const inputId = useId()
@@ -121,9 +169,84 @@ function SliderPuzzles({
   const [moves, setMoves] = useState(0)
   const [isPeeking, setIsPeeking] = useState(false)
   const [solvedReward, setSolvedReward] = useState(null)
+  const refDialogRef = useRef(null)
+  const refDialogTitleId = useId()
 
   const activePuzzle = SLIDER_PUZZLES.find((p) => p.id === activePuzzleId) || null
   const puzzleSolved = activePuzzle ? isSolved(board) : false
+
+  useEffect(() => {
+    const dialog = refDialogRef.current
+    if (!dialog || activePuzzle?.type !== 'image') return undefined
+
+    const handleClose = () => {
+      dialog.returnValue = ''
+      dialog.removeAttribute('data-closing')
+    }
+
+    const handleCancel = (e) => {
+      if (!supportsTopLayerExit()) {
+        e.preventDefault()
+        closeTopLayer(dialog)
+      }
+    }
+
+    dialog.addEventListener('close', handleClose)
+    dialog.addEventListener('cancel', handleCancel)
+
+    let removeFallbackListeners = null
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect()
+        return (
+          e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom
+        )
+      }
+      let pressedOutside = false
+      const onPointerDown = (e) => {
+        pressedOutside = outside(e)
+      }
+      const onPointerUp = (e) => {
+        if (pressedOutside && outside(e)) {
+          closeTopLayer(dialog)
+        }
+        pressedOutside = false
+      }
+      dialog.addEventListener('pointerdown', onPointerDown)
+      dialog.addEventListener('pointerup', onPointerUp)
+      removeFallbackListeners = () => {
+        dialog.removeEventListener('pointerdown', onPointerDown)
+        dialog.removeEventListener('pointerup', onPointerUp)
+      }
+    }
+
+    return () => {
+      dialog.removeEventListener('close', handleClose)
+      dialog.removeEventListener('cancel', handleCancel)
+      removeFallbackListeners?.()
+      if (dialog.open) {
+        dialog.removeAttribute('data-closing')
+        dialog.close()
+      }
+    }
+  }, [activePuzzle?.id, activePuzzle?.type])
+
+  const handleOpenRefModal = () => {
+    playSfx('tap', soundEnabled)
+    const dialog = refDialogRef.current
+    if (dialog && !dialog.open) {
+      dialog.removeAttribute('data-closing')
+      dialog.showModal()
+    }
+  }
+
+  const handleCloseRefModal = () => {
+    playSfx('tap', soundEnabled)
+    closeTopLayer(refDialogRef.current)
+  }
 
   const categories = [
     'All',
@@ -432,19 +555,30 @@ function SliderPuzzles({
                 />
 
                 {activePuzzle.type === 'image' && (
-                  <div className="slider-mini-reference">
-                    <img
-                      src={activePuzzle.image}
-                      alt={`${activePuzzle.title} complete goal`}
-                      className="slider-mini-ref-img"
-                    />
-                    <div className="slider-mini-ref-copy">
-                      <strong>Goal Picture</strong>
-                      <span>
-                        Tap or swipe tiles into the empty slot to match!
+                  <button
+                    type="button"
+                    className="slider-mini-reference"
+                    onClick={handleOpenRefModal}
+                    aria-haspopup="dialog"
+                    aria-label={`View full unscrambled picture for ${activePuzzle.title}`}
+                  >
+                    <span className="slider-mini-ref-thumb">
+                      <img
+                        src={activePuzzle.image}
+                        alt=""
+                        className="slider-mini-ref-img"
+                      />
+                      <span className="slider-mini-ref-zoom" aria-hidden="true">
+                        🔍
                       </span>
-                    </div>
-                  </div>
+                    </span>
+                    <span className="slider-mini-ref-copy">
+                      <strong>Goal Picture</strong>
+                      <span className="slider-mini-ref-hint">
+                        Tap to see full picture 🔍
+                      </span>
+                    </span>
+                  </button>
                 )}
 
                 {activePuzzle.type !== 'image' && (
@@ -457,6 +591,45 @@ function SliderPuzzles({
             )}
           </aside>
         </div>
+
+        {activePuzzle.type === 'image' && (
+          <dialog
+            ref={refDialogRef}
+            className="slider-ref-dialog"
+            closedby="any"
+            aria-labelledby={refDialogTitleId}
+          >
+            <div className="slider-ref-dialog-header">
+              <h1 id={refDialogTitleId} className="slider-ref-dialog-title">
+                🖼️ {activePuzzle.title}
+              </h1>
+              <button
+                type="button"
+                className="slider-ref-close-btn"
+                autoFocus
+                onClick={handleCloseRefModal}
+                aria-label="Close full picture preview"
+              >
+                ✕ Close
+              </button>
+            </div>
+            <button
+              type="button"
+              className="slider-ref-img-btn"
+              onClick={handleCloseRefModal}
+              aria-label="Tap image to close and return to puzzle"
+            >
+              <img
+                src={activePuzzle.image}
+                alt={`${activePuzzle.title} unscrambled full picture`}
+                className="slider-ref-full-img"
+              />
+            </button>
+            <p className="slider-ref-dialog-hint">
+              Tap the picture or outside to go back to solving!
+            </p>
+          </dialog>
+        )}
       </div>
     )
   }
