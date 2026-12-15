@@ -1075,6 +1075,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow-y: auto;
 }
 
 .slider-ref-dialog[open]:where(:not([data-closing])) {
@@ -1156,13 +1157,15 @@
 }
 
 .slider-ref-img-btn {
+  width: 100%;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: zoom-out;
   border-radius: 16px;
   overflow: hidden;
-  display: block;
+  display: flex;
+  justify-content: center;
 }
 
 .slider-ref-img-btn:focus-visible {
@@ -1172,7 +1175,7 @@
 
 .slider-ref-full-img {
   display: block;
-  width: min(84vw, 68dvh, 500px);
+  width: min(84vw, 62dvh, 500px);
   max-width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -1372,6 +1375,18 @@
 
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 900px) {
+  .slider-puzzles-shell {
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+    padding-bottom: 12px;
+  }
+
+  .slider-hub-scroll {
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
   .slider-gallery-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1381,17 +1396,48 @@
   }
 
   .slider-play-workspace {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
   }
 
   .slider-board-stage {
     height: auto;
+    min-height: auto;
+    flex-shrink: 0;
+  }
+
+  .slider-side-panel {
+    min-height: auto;
+    flex-shrink: 0;
   }
 
   .huarongdao-frame {
     width: min(100%, 340px);
+  }
+}
+
+@media (max-width: 600px) {
+  .slider-play-topbar {
+    gap: 8px;
+  }
+
+  .slider-topbar-left .btn-back.btn-small {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+  }
+
+  .slider-play-title {
+    font-size: 1.05rem;
+  }
+
+  .slider-tool-btn {
+    font-size: 0.78rem;
+    padding: 5px 10px;
   }
 }
 
