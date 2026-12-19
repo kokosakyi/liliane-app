@@ -1,17 +1,31 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { STICKER_CATALOG } from '../utils/curriculumData'
 import { getNextStickerToUnlock, getTotalStars } from '../utils/storage'
 import { playSfx, speakText } from '../utils/soundManager'
 
-function StickerBook({ appState, onBack }) {
+function StickerBook({ appState, soundEnabled = true, onBack }) {
   const [selectedSticker, setSelectedSticker] = useState(null)
+  const [activeCategory, setActiveCategory] = useState('All')
+
   const totalStars = getTotalStars(appState)
   const unlockedCount = STICKER_CATALOG.filter((s) => totalStars >= s.starsRequired).length
   const nextSticker = getNextStickerToUnlock(totalStars)
 
+  const categories = useMemo(() => {
+    const unique = [...new Set(STICKER_CATALOG.map((s) => s.category))]
+    return ['All', ...unique]
+  }, [])
+
+  const visibleStickers = useMemo(() => {
+    if (activeCategory === 'All') return STICKER_CATALOG
+    return STICKER_CATALOG.filter((s) => s.category === activeCategory)
+  }, [activeCategory])
+
+  const visibleUnlocked = visibleStickers.filter((s) => totalStars >= s.starsRequired).length
+
   const handleStickerClick = (sticker, isUnlocked) => {
     if (!isUnlocked) return
-    playSfx('tap', appState.soundEnabled)
+    playSfx('tap', soundEnabled)
     setSelectedSticker(sticker)
   }
 
@@ -51,6 +65,34 @@ function StickerBook({ appState, onBack }) {
         )}
       </div>
 
+      {/* Category Filter Pills */}
+      <div
+        className="continent-filter"
+        role="tablist"
+        aria-label="Filter stickers by category"
+        style={{ marginBottom: '10px', flexWrap: 'wrap' }}
+      >
+        {categories.map((cat) => {
+          const catItems = cat === 'All' ? STICKER_CATALOG : STICKER_CATALOG.filter((s) => s.category === cat)
+          const catUnlocked = catItems.filter((s) => totalStars >= s.starsRequired).length
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === cat}
+              className={`continent-btn ${activeCategory === cat ? 'active' : ''}`}
+              onClick={() => {
+                playSfx('tap', soundEnabled)
+                setActiveCategory(cat)
+              }}
+            >
+              {cat} ({catUnlocked}/{catItems.length})
+            </button>
+          )
+        })}
+      </div>
+
       {/* Selected Sticker Fact Spotlight */}
       {selectedSticker && (
         <div className="sticker-spotlight-card">
@@ -75,8 +117,11 @@ function StickerBook({ appState, onBack }) {
       )}
 
       {/* Grid of Stickers */}
+      <div style={{ fontSize: '0.85rem', opacity: 0.8, marginBottom: '6px' }}>
+        Showing {visibleUnlocked}/{visibleStickers.length} unlocked in {activeCategory}
+      </div>
       <div className="sticker-grid">
-        {STICKER_CATALOG.map((sticker) => {
+        {visibleStickers.map((sticker) => {
           const isUnlocked = totalStars >= sticker.starsRequired
           const isSelected = selectedSticker?.id === sticker.id
 

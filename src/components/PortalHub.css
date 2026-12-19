@@ -105,15 +105,62 @@
   border-radius: 999px;
 }
 
-/* ==================== 6 PORTAL DOORS GRID ==================== */
+/* ==================== CATEGORY FILTER BAR ==================== */
+.portal-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 4px;
+}
+
+.portal-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--chalk-white);
+  font-family: var(--font-playful);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.portal-cat-pill:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.portal-cat-pill.active {
+  background: var(--accent-yellow);
+  color: #422006;
+  border-color: #ffffff;
+}
+
+.portal-cat-count {
+  font-size: 0.78rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.portal-cat-pill.active .portal-cat-count {
+  background: rgba(66, 32, 6, 0.18);
+}
+
+/* ==================== 13 PORTAL DOORS GRID ==================== */
 .portal-doors-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 14px;
   flex: 1;
   min-height: 0;
-  align-content: center;
-  padding: 4px 6px;
+  align-content: start;
+  padding: 4px 6px 14px;
 }
 
 .portal-door-card {
@@ -147,7 +194,7 @@
 .portal-arch-frame {
   position: relative;
   width: 100%;
-  max-width: 190px;
+  max-width: 155px;
   aspect-ratio: 3 / 3.7;
   perspective: 950px;
   pointer-events: none;
@@ -586,8 +633,43 @@
   color: #b45309;
 }
 
+.app.theme-daylight .portal-cat-pill {
+  background: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.app.theme-daylight .portal-cat-pill:hover {
+  background: #f1f5f9;
+}
+
+.app.theme-daylight .portal-cat-pill.active {
+  background: #f59e0b;
+  color: #ffffff;
+  border-color: #d97706;
+}
+
+.app.theme-daylight .portal-cat-count {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.app.theme-daylight .portal-cat-pill.active .portal-cat-count {
+  background: rgba(255, 255, 255, 0.25);
+}
+
 /* ==================== RESPONSIVE ==================== */
-@media (max-width: 720px) {
+@media (max-width: 860px) {
+  .portal-doors-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .portal-arch-frame {
+    max-width: 148px;
+  }
+}
+
+@media (max-width: 580px) {
   .portal-doors-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -595,7 +677,7 @@
   }
 
   .portal-arch-frame {
-    max-width: 155px;
+    max-width: 140px;
   }
 
   .portal-greeting-title {

@@ -3,7 +3,7 @@ import Feedback from './Feedback'
 import { generateDinoQuizBatch, getDinosaurCategories } from '../utils/dinosaurUtils'
 import { playSfx, speakText } from '../utils/soundManager'
 
-function DinosaurQuiz({ onBack, soundEnabled = true, onEarnBonusStars }) {
+function DinosaurQuiz({ onBack, soundEnabled = true, onRecordWorldProgress, onEarnBonusStars }) {
   const [quizType, setQuizType] = useState('imageToName')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [questions, setQuestions] = useState([])
@@ -51,7 +51,11 @@ function DinosaurQuiz({ onBack, soundEnabled = true, onEarnBonusStars }) {
         setCurrentIndex((prev) => prev + 1)
       } else {
         playSfx('fanfare', soundEnabled)
-        onEarnBonusStars?.(2)
+        if (onRecordWorldProgress) {
+          onRecordWorldProgress('dinosaurs', { bonusStars: 2 })
+        } else {
+          onEarnBonusStars?.(2)
+        }
         setIsComplete(true)
       }
     }

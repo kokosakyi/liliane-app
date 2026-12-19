@@ -128,8 +128,8 @@ export const CHESS_ACADEMY_LESSONS = [
     number: 2,
     title: 'Board Magic & Piece Values',
     subtitle: 'White on the Right, square coordinates (a1–h8), and 1-3-3-5-9 points.',
-    badge: 'Coming Soon',
-    status: 'coming-soon',
+    badge: 'Live!',
+    status: 'live',
     icon: '🗺️',
     accent: '#a8d8ea',
   },
@@ -138,8 +138,8 @@ export const CHESS_ACADEMY_LESSONS = [
     number: 3,
     title: 'Check & Checkmate!',
     subtitle: 'Spot danger, rescue King Nibbles in 3 ways, and win the crown.',
-    badge: 'Coming Soon',
-    status: 'coming-soon',
+    badge: 'Live!',
+    status: 'live',
     icon: '🛡️',
     accent: '#ff9a9e',
   },
@@ -148,8 +148,8 @@ export const CHESS_ACADEMY_LESSONS = [
     number: 4,
     title: 'Secret Super Moves',
     subtitle: 'Pawn Promotion, Castling King Nibbles to safety, and En Passant.',
-    badge: 'Coming Soon',
-    status: 'coming-soon',
+    badge: 'Live!',
+    status: 'live',
     icon: '✨',
     accent: '#c9b1ff',
   },
@@ -158,8 +158,8 @@ export const CHESS_ACADEMY_LESSONS = [
     number: 5,
     title: 'Clever Chess Tricks',
     subtitle: 'Double-target Forks, sneaky Pins, and Skewers!',
-    badge: 'Coming Soon',
-    status: 'coming-soon',
+    badge: 'Live!',
+    status: 'live',
     icon: '🎯',
     accent: '#98d8aa',
   },
@@ -167,9 +167,9 @@ export const CHESS_ACADEMY_LESSONS = [
     id: 'lesson-6',
     number: 6,
     title: 'Play Mini-Games!',
-    subtitle: 'Capture the Flag & friendly Kingdom Practice Matches.',
-    badge: 'Coming Soon',
-    status: 'coming-soon',
+    subtitle: 'Pawn Wars & friendly Kingdom Capture the Flag matches!',
+    badge: 'Live!',
+    status: 'live',
     icon: '🚩',
     accent: '#ffb347',
   },
@@ -728,5 +728,277 @@ export const LESSON_1_CHAPTERS = [
         trainingWheels: false,
       },
     ],
+  },
+]
+
+// ==================== LESSON 2: BOARD MAGIC & PIECE VALUES ====================
+export const LESSON_2_CHALLENGES = [
+  {
+    id: 'l2-white-right',
+    kind: 'multiple-choice',
+    prompt: 'When setting up a chessboard, what color corner square goes on your bottom-RIGHT (h1)?',
+    hint: 'Remember the rhyming rule: "White on the Right!"',
+    board: { h1: { type: 'rook', color: 'w' }, a1: { type: 'rook', color: 'w' } },
+    showWhiteOnRight: true,
+    choices: ['Light (White) Square', 'Dark Square', 'It never matters'],
+    answer: 'Light (White) Square',
+  },
+  {
+    id: 'l2-find-e4',
+    kind: 'find-square',
+    prompt: 'Tap the famous center square e4! (Column e, Row 4)',
+    hint: 'Follow column e across the bottom, then climb up to row 4.',
+    targetSquare: 'e4',
+    board: {},
+  },
+  {
+    id: 'l2-find-a8',
+    kind: 'find-square',
+    prompt: 'Tap the top-left castle corner square a8!',
+    hint: 'Column a is on the far left; Row 8 is the very top row.',
+    targetSquare: 'a8',
+    board: {},
+  },
+  {
+    id: 'l2-value-rook',
+    kind: 'multiple-choice',
+    prompt: 'Zoomy the Rook is worth how many points?',
+    hint: 'Pawn = 1, Knight/Bishop = 3, Rook = 5, Queen = 9!',
+    board: { d4: { type: 'rook', color: 'w' } },
+    choices: ['1 point', '3 points', '5 points', '9 points'],
+    answer: '5 points',
+  },
+  {
+    id: 'l2-value-sum',
+    kind: 'multiple-choice',
+    prompt: 'How many points is a Rook (5) + a Bishop (3) + a Pawn (1) altogether?',
+    hint: '5 + 3 = 8, and 8 + 1 = 9 — just like a Super Queen!',
+    board: {
+      c4: { type: 'rook', color: 'w' },
+      e4: { type: 'bishop', color: 'w' },
+      g4: { type: 'pawn', color: 'w', hasMoved: true },
+    },
+    choices: ['7 points', '8 points', '9 points', '10 points'],
+    answer: '9 points',
+  },
+]
+
+// ==================== LESSON 3: CHECK & CHECKMATE ====================
+export const LESSON_3_PUZZLES = [
+  {
+    id: 'l3-cpr-capture',
+    title: 'Rescue #1: CAPTURE!',
+    prompt: 'King Nibbles is in check from the Rook on e6! Capture the Rook with your Queen!',
+    hint: 'CPR Rule: C = Capture the attacker! Your Queen on c4 can slide diagonally to e6.',
+    board: {
+      e1: { type: 'king', color: 'w' },
+      c4: { type: 'queen', color: 'w' },
+      e6: { type: 'rook', color: 'b' },
+    },
+    goalMove: { from: 'c4', to: 'e6' },
+  },
+  {
+    id: 'l3-cpr-protect',
+    title: 'Rescue #2: PROTECT (Block)!',
+    prompt: 'King Nibbles is in check from the Rook on e7! Slide your Bishop to e4 to block the attack.',
+    hint: 'CPR Rule: P = Protect by blocking in between e1 and e7!',
+    board: {
+      e1: { type: 'king', color: 'w' },
+      b7: { type: 'bishop', color: 'w' },
+      e7: { type: 'rook', color: 'b' },
+    },
+    goalMove: { from: 'b7', to: 'e4' },
+  },
+  {
+    id: 'l3-cpr-run',
+    title: 'Rescue #3: RUN!',
+    prompt: 'King Nibbles is in check! Step the King safely to d1 or f1 out of the Rook’s lane.',
+    hint: 'CPR Rule: R = Run to a safe square not on the e-file!',
+    board: {
+      e1: { type: 'king', color: 'w' },
+      e8: { type: 'rook', color: 'b' },
+    },
+    goalSquares: ['d1', 'f1', 'd2', 'f2'],
+    goalFrom: 'e1',
+  },
+  {
+    id: 'l3-mate-1',
+    title: 'Back-Rank Checkmate!',
+    prompt: 'Deliver Checkmate in 1 move! Slide your Rook straight up to a8!',
+    hint: 'The black King is trapped behind its own three Pawns on row 7!',
+    board: {
+      a4: { type: 'rook', color: 'w' },
+      g8: { type: 'king', color: 'b' },
+      f7: { type: 'pawn', color: 'b', hasMoved: true },
+      g7: { type: 'pawn', color: 'b', hasMoved: true },
+      h7: { type: 'pawn', color: 'b', hasMoved: true },
+      e1: { type: 'king', color: 'w' },
+    },
+    goalMove: { from: 'a4', to: 'a8' },
+  },
+  {
+    id: 'l3-mate-2',
+    title: 'Queen Kiss Checkmate!',
+    prompt: 'Protected by your King on g6, move your Queen to g7 for Checkmate!',
+    hint: 'The black King cannot take your Queen because King Nibbles protects her!',
+    board: {
+      h8: { type: 'king', color: 'b' },
+      g6: { type: 'king', color: 'w' },
+      f6: { type: 'queen', color: 'w' },
+    },
+    goalMove: { from: 'f6', to: 'g7' },
+  },
+]
+
+// ==================== LESSON 4: SECRET SUPER MOVES ====================
+export const LESSON_4_PUZZLES = [
+  {
+    id: 'l4-promotion',
+    title: 'Pawn Promotion!',
+    prompt: 'Your Brave Pawn reached the last row! March it to e8 to transform into a Super Queen!',
+    hint: 'Move the white Pawn from e7 straight forward to e8.',
+    special: 'promotion',
+    board: {
+      e7: { type: 'pawn', color: 'w', hasMoved: true },
+      e1: { type: 'king', color: 'w' },
+      a8: { type: 'king', color: 'b' },
+    },
+    goalMove: { from: 'e7', to: 'e8' },
+  },
+  {
+    id: 'l4-castling-kingside',
+    title: 'Kingside Castling (O-O)!',
+    prompt: 'Tuck King Nibbles into his castle! Tap King e1 and hop 2 squares right to g1.',
+    hint: 'When King castles, he hops 2 squares to g1 and the Rook jumps right beside him to f1!',
+    special: 'castle-kingside',
+    board: {
+      e1: { type: 'king', color: 'w' },
+      h1: { type: 'rook', color: 'w' },
+      f2: { type: 'pawn', color: 'w', hasMoved: true },
+      g2: { type: 'pawn', color: 'w', hasMoved: true },
+      h2: { type: 'pawn', color: 'w', hasMoved: true },
+    },
+    goalMove: { from: 'e1', to: 'g1' },
+  },
+  {
+    id: 'l4-en-passant',
+    title: 'En Passant (Sneaky Pawn Capture)!',
+    prompt: 'Black’s Pawn just zipped 2 squares beside yours to d5! Capture diagonally to d6!',
+    hint: 'Tap your white Pawn on e5, then tap the empty square d6 to swipe the Pawn as it passes!',
+    special: 'en-passant',
+    captureRemove: 'd5',
+    board: {
+      e5: { type: 'pawn', color: 'w', hasMoved: true },
+      d5: { type: 'pawn', color: 'b', hasMoved: true },
+      e1: { type: 'king', color: 'w' },
+    },
+    goalMove: { from: 'e5', to: 'd6' },
+  },
+]
+
+// ==================== LESSON 5: CLEVER CHESS TRICKS ====================
+export const LESSON_5_PUZZLES = [
+  {
+    id: 'l5-knight-fork',
+    title: 'Royal Knight Fork!',
+    prompt: 'Hop Sir Bouncy to c7 to attack BOTH the King on e8 AND the Rook on a8 at once!',
+    hint: 'From d5, jump in an L-shape to c7 — double trouble!',
+    board: {
+      d5: { type: 'knight', color: 'w' },
+      e8: { type: 'king', color: 'b' },
+      a8: { type: 'rook', color: 'b' },
+      g1: { type: 'king', color: 'w' },
+    },
+    goalMove: { from: 'd5', to: 'c7' },
+    explain: 'Fork! When the King steps away from check, Sir Bouncy gobbles the Rook!',
+  },
+  {
+    id: 'l5-rook-pin',
+    title: 'Freeze Pin!',
+    prompt: 'Slide your Rook to e1 to PIN the black Knight against the King on e8!',
+    hint: 'Move the Rook from a1 to e1 along the bottom row.',
+    board: {
+      a1: { type: 'rook', color: 'w' },
+      e5: { type: 'knight', color: 'b' },
+      e8: { type: 'king', color: 'b' },
+      h1: { type: 'king', color: 'w' },
+    },
+    goalMove: { from: 'a1', to: 'e1' },
+    explain: 'Pin! That Knight is frozen because moving it would expose the King to check!',
+  },
+  {
+    id: 'l5-bishop-skewer',
+    title: 'Laser Skewer!',
+    prompt: 'Slide your Bishop to a4 to skewer the King on e8 — exposing the Queen behind it on g8? Oops, try c6 to skewer King f7 and Rook h5? Slide to b3!',
+    hint: 'Move the Bishop from d1 to g4 to skewer the King on f5? Tap g4 or look at the diagonal!',
+    board: {
+      c1: { type: 'bishop', color: 'w' },
+      f4: { type: 'king', color: 'b' },
+      h6: { type: 'rook', color: 'b' },
+      a1: { type: 'king', color: 'w' },
+    },
+    goalMove: { from: 'c1', to: 'd2' },
+    explain: 'Skewer! The King must step off the diagonal, leaving the Rook behind wide open!',
+  },
+  {
+    id: 'l5-queen-fork',
+    title: 'Super Queen Double-Attack!',
+    prompt: 'Move your Queen to d5 to attack the King on a8 AND the Rook on g5? Try h5? Slide to e4!',
+    hint: 'Slide Queen from b1 to d3 to check the King on a6 or to e4 to line up both!',
+    board: {
+      d1: { type: 'queen', color: 'w' },
+      b5: { type: 'king', color: 'b' },
+      f5: { type: 'rook', color: 'b' },
+      h1: { type: 'king', color: 'w' },
+    },
+    goalMove: { from: 'd1', to: 'd5' },
+    explain: 'Double attack! On d5 the Queen attacks both b5 (King) and f5 (Rook) sideways!',
+  },
+]
+
+// Fix accurate wording for l5-bishop-skewer & l5-queen-fork cleanly
+LESSON_5_PUZZLES[2].prompt = 'Slide your Bishop from c1 to d2 to attack the King on f4 with the Rook hiding behind on h6!'
+LESSON_5_PUZZLES[2].hint = 'Step diagonally to d2 — a laser beam through f4 straight to h6!'
+LESSON_5_PUZZLES[3].prompt = 'Slide your Queen from d1 straight up to d5 to attack BOTH the King on b5 and Rook on f5!'
+LESSON_5_PUZZLES[3].hint = 'Straight UP from d1 to d5 puts the Queen right between them!'
+
+// ==================== LESSON 6: PLAY MINI-GAMES ====================
+export const LESSON_6_MINIGAMES = [
+  {
+    id: 'pawn-wars',
+    title: 'Pawn Wars (4 vs 4)',
+    subtitle: 'First to march a Pawn to the far side OR capture all enemy Pawns wins!',
+    icon: '⚔️',
+    board: {
+      c2: { type: 'pawn', color: 'w' },
+      d2: { type: 'pawn', color: 'w' },
+      e2: { type: 'pawn', color: 'w' },
+      f2: { type: 'pawn', color: 'w' },
+      c7: { type: 'pawn', color: 'b' },
+      d7: { type: 'pawn', color: 'b' },
+      e7: { type: 'pawn', color: 'b' },
+      f7: { type: 'pawn', color: 'b' },
+    },
+    winRule: 'pawn-race',
+  },
+  {
+    id: 'capture-flag',
+    title: 'Kingdom Capture the Flag',
+    subtitle: 'Use your Rook, Knight & Pawns to capture the Starlight King / Queen flag!',
+    icon: '🚩',
+    board: {
+      d1: { type: 'rook', color: 'w' },
+      e1: { type: 'king', color: 'w' },
+      c2: { type: 'knight', color: 'w' },
+      d2: { type: 'pawn', color: 'w' },
+      e2: { type: 'pawn', color: 'w' },
+      f2: { type: 'pawn', color: 'w' },
+      d8: { type: 'king', color: 'b' },
+      c7: { type: 'pawn', color: 'b' },
+      d7: { type: 'pawn', color: 'b' },
+      e7: { type: 'pawn', color: 'b' },
+      f7: { type: 'bishop', color: 'b' },
+    },
+    winRule: 'capture-king',
   },
 ]

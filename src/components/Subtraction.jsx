@@ -3,8 +3,9 @@ import Question from './Question'
 import MultipleChoice from './MultipleChoice'
 import Feedback from './Feedback'
 import { generateQuestionBatch } from '../utils/questionGenerator'
+import { playSfx, speakText } from '../utils/soundManager'
 
-function Subtraction({ difficulty, onBack }) {
+function Subtraction({ difficulty, onBack, soundEnabled = true, onEarnBonusStars }) {
   const [questions, setQuestions] = useState([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -12,7 +13,6 @@ function Subtraction({ difficulty, onBack }) {
   const [isComplete, setIsComplete] = useState(false)
 
   useEffect(() => {
-    // Generate new questions when component mounts or difficulty changes
     setQuestions(generateQuestionBatch('subtraction', difficulty, 10))
     setCurrentIndex(0)
     setScore(0)
@@ -23,28 +23,30 @@ function Subtraction({ difficulty, onBack }) {
 
   const handleAnswer = (answer) => {
     const isCorrect = answer === currentQuestion.answer
-    
     if (isCorrect) {
-      setScore(prev => prev + 1)
+      playSfx('correct', soundEnabled)
+      setScore((prev) => prev + 1)
+    } else {
+      playSfx('wrong', soundEnabled)
     }
-    
     setFeedback({ isCorrect })
   }
 
   const handleContinue = useCallback(() => {
     setFeedback(null)
-    
     if (feedback?.isCorrect) {
       if (currentIndex < questions.length - 1) {
-        setCurrentIndex(prev => prev + 1)
+        setCurrentIndex((prev) => prev + 1)
       } else {
+        playSfx('fanfare', soundEnabled)
+        onEarnBonusStars?.(2)
         setIsComplete(true)
       }
     }
-    // If incorrect, stay on same question (allow retry)
-  }, [feedback, currentIndex, questions.length])
+  }, [feedback, currentIndex, questions.length, soundEnabled, onEarnBonusStars])
 
   const handleRestart = () => {
+    playSfx('tap', soundEnabled)
     setQuestions(generateQuestionBatch('subtraction', difficulty, 10))
     setCurrentIndex(0)
     setScore(0)
@@ -58,7 +60,7 @@ function Subtraction({ difficulty, onBack }) {
   if (isComplete) {
     return (
       <div className="completion-screen">
-        <h2 className="title">All Done!</h2>
+        <h2 className="title">All Done! (+2 ⭐)</h2>
         <div className="score-display" style={{ fontSize: '1.5rem', marginBottom: '15px' }}>
           You got {score} out of {questions.length} correct!
         </div>
@@ -66,10 +68,10 @@ function Subtraction({ difficulty, onBack }) {
           {score === questions.length ? '🏆' : score >= questions.length / 2 ? '⭐' : '💪'}
         </div>
         <div className="section-buttons">
-          <button className="btn btn-green" onClick={handleRestart}>
+          <button type="button" className="btn btn-green" onClick={handleRestart}>
             Play Again
           </button>
-          <button className="btn btn-back" onClick={onBack}>
+          <button type="button" className="btn btn-back" onClick={onBack}>
             Back to Menu
           </button>
         </div>
@@ -77,14 +79,30 @@ function Subtraction({ difficulty, onBack }) {
     )
   }
 
+  const readQuestion = () => {
+    if (!currentQuestion) return
+    const text =
+      currentQuestion.story ||
+      currentQuestion.question ||
+      `${currentQuestion.num1} − ${currentQuestion.num2} = ?`
+    speakText(text)
+  }
+
   return (
     <div className="subtraction-section">
       <div className="section-header">
-        <button className="btn btn-back btn-small" onClick={onBack}>
+        <button type="button" className="btn btn-back btn-small" onClick={onBack}>
           ← Back
         </button>
         <h2 className="section-title">Subtraction ➖</h2>
-        <div style={{ width: '80px' }}></div>
+        <button
+          type="button"
+          className="btn-icon-speaker btn-speaker-mini"
+          onClick={readQuestion}
+          aria-label="Read question aloud"
+        >
+          🔊
+        </button>
       </div>
 
       {/* Progress dots */}
@@ -93,8 +111,7 @@ function Subtraction({ difficulty, onBack }) {
           <div
             key={index}
             className={`progress-dot ${
-              index < currentIndex ? 'completed' : 
-              index === currentIndex ? 'current' : ''
+              index < currentIndex ? 'completed' : index === currentIndex ? 'current' : ''
             }`}
           />
         ))}
@@ -117,10 +134,7 @@ function Subtraction({ difficulty, onBack }) {
 
       {/* Feedback overlay */}
       {feedback && (
-        <Feedback
-          isCorrect={feedback.isCorrect}
-          onContinue={handleContinue}
-        />
+        <Feedback isCorrect={feedback.isCorrect} onContinue={handleContinue} />
       )}
     </div>
   )

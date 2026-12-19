@@ -136,6 +136,28 @@ export const STICKER_CATALOG = [
   { id: 'mb-s10', name: 'Math Builders Grand Crown', emoji: '🏆', category: 'Math Builders', starsRequired: 120, fact: 'You mastered all 5 Math Builders phases—from Ten-Frames to 100 & Olympiad puzzles!' },
   { id: 's23', name: 'World Globe', emoji: '🌍', category: 'Nature', starsRequired: 125, fact: 'Earth is the only planet we know with oceans and forests!' },
   { id: 's24', name: 'Grand Champion Trophy', emoji: '🏆', category: 'Magic', starsRequired: 135, fact: 'You are an all-star across Math and Reading adventures!' },
+  // ── Expanded Multi-World Stickers (140–320 ⭐) ──
+  { id: 'sci-s1', name: 'Curious Astronaut', emoji: '🧑‍🚀', category: 'Science', starsRequired: 140, fact: 'Astronauts train underwater to practice floating in space!' },
+  { id: 'mus-s1', name: 'Rainbow Xylophone', emoji: '🎶', category: 'Music', starsRequired: 148, fact: 'Shorter xylophone bars make higher musical notes!' },
+  { id: 'cod-s1', name: 'Beep-Boop Coder', emoji: '🤖', category: 'Coding', starsRequired: 156, fact: 'A loop tells a computer to repeat steps without writing them over and over!' },
+  { id: 'art-s1', name: 'Magic Paintbrush', emoji: '🖌️', category: 'Art', starsRequired: 164, fact: 'Red, yellow, and blue are primary colors that mix into dozens more!' },
+  { id: 'lng-s1', name: 'Bonjour Croissant', emoji: '🥐', category: 'Languages', starsRequired: 172, fact: 'Bonjour means "good day" in French, and Hola means "hello" in Spanish!' },
+  { id: 'sto-s1', name: 'Golden Storybook', emoji: '📚', category: 'Stories', starsRequired: 180, fact: 'Every great story has a hero, a problem, and a creative ending!' },
+  { id: 'wld-s1', name: 'Explorer Compass', emoji: '🧭', category: 'World', starsRequired: 188, fact: 'A compass needle lines up with Earth’s magnetic north pole!' },
+  { id: 'lif-s1', name: 'Sunny Calendar', emoji: '🗓️', category: 'Life Skills', starsRequired: 196, fact: 'A leap year adds an extra day to February every four years!' },
+  { id: 'arc-s1', name: 'Pixel Star Arcade', emoji: '🕹️', category: 'Arcade', starsRequired: 204, fact: 'Memory matching and Sudoku strengthen focus and pattern spotting!' },
+  { id: 'chs-s4', name: 'Tactics Shield', emoji: '🛡️', category: 'Chess', starsRequired: 212, fact: 'A chess fork attacks two pieces at the very same time!' },
+  { id: 'sci-s2', name: 'Solar Flare Sun', emoji: '🌞', category: 'Science', starsRequired: 222, fact: 'Over one million Earths could fit inside our Sun!' },
+  { id: 'mus-s2', name: 'Golden Trumpet', emoji: '🎺', category: 'Music', starsRequired: 232, fact: 'Trumpets are brass instruments that vibrate with the player’s buzzing lips!' },
+  { id: 'cod-s2', name: 'Loop Rocket Chip', emoji: '💻', category: 'Coding', starsRequired: 242, fact: 'Programmers call finding and fixing mistakes "debugging"!' },
+  { id: 'art-s2', name: 'Symmetry Butterfly', emoji: '🦋', category: 'Art', starsRequired: 252, fact: 'Both wings of a butterfly are mirror images of each other!' },
+  { id: 'lng-s2', name: 'World Chat Badge', emoji: '🗣️', category: 'Languages', starsRequired: 262, fact: 'More than 7,000 languages are spoken around planet Earth!' },
+  { id: 'sto-s2', name: 'Theater Spotlight', emoji: '🎭', category: 'Stories', starsRequired: 272, fact: 'Reading out loud helps your brain remember new words faster!' },
+  { id: 'wld-s2', name: 'World Passport', emoji: '🛂', category: 'World', starsRequired: 282, fact: 'Antarctica is the coldest, windiest, and driest continent on Earth!' },
+  { id: 'lif-s2', name: 'Play-Store Coin', emoji: '🪙', category: 'Life Skills', starsRequired: 292, fact: 'Four quarters always add up to one full dollar (100¢)!' },
+  { id: 'arc-s2', name: 'Tangram Phoenix', emoji: '🔶', category: 'Arcade', starsRequired: 302, fact: 'Seven simple tangram shapes can build hundreds of animals and rockets!' },
+  { id: 'sci-s3', name: 'DNA Discovery Medal', emoji: '🔬', category: 'Science', starsRequired: 310, fact: 'Scientists ask questions, make guesses, and test them with experiments!' },
+  { id: 'uni-s1', name: 'Master of All Doors', emoji: '🌌', category: 'Magic', starsRequired: 320, fact: 'You are a true explorer across every Magic Door in Liliane’s world!' },
 ]
 
 // ==================== 22 MATH MASTERY NODES (TIERS 1 TO 4) ====================

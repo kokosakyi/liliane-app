@@ -328,3 +328,94 @@ export function getKnightLPath(from, to) {
     to,
   ]
 }
+
+export function isSquareAttackedBy(board, square, attackerColor) {
+  return getAttackedSquares(board, attackerColor).has(square)
+}
+
+export function findKingSquare(board, color) {
+  for (const [sq, piece] of Object.entries(board || {})) {
+    if (piece?.type === 'king' && piece?.color === color) return sq
+  }
+  return null
+}
+
+export function isKingInCheck(board, color) {
+  const kingSq = findKingSquare(board, color)
+  if (!kingSq) return false
+  return isSquareAttackedBy(board, kingSq, getEnemyColor(color))
+}
+
+export function simulateMove(board, fromSq, toSq) {
+  const next = {}
+  for (const [sq, p] of Object.entries(board || {})) {
+    next[sq] = { ...p }
+  }
+  const piece = next[fromSq]
+  if (!piece) return next
+  delete next[fromSq]
+  next[toSq] = { ...piece, hasMoved: true }
+  return next
+}
+
+export function getSafeLegalMoves(board, fromSquare) {
+  const piece = board?.[fromSquare]
+  if (!piece) return { moves: [], captures: [] }
+  const { moves, captures } = getLegalMoves(board, fromSquare)
+  const safeMoves = moves.filter((to) => {
+    const next = simulateMove(board, fromSquare, to)
+    return !isKingInCheck(next, piece.color)
+  })
+  const safeCaptures = captures.filter((to) => {
+    const next = simulateMove(board, fromSquare, to)
+    return !isKingInCheck(next, piece.color)
+  })
+  return { moves: safeMoves, captures: safeCaptures }
+}
+
+export function hasAnyLegalMove(board, color) {
+  for (const [sq, piece] of Object.entries(board || {})) {
+    if (piece?.color !== color) continue
+    const { moves, captures } = getSafeLegalMoves(board, sq)
+    if (moves.length > 0 || captures.length > 0) return true
+  }
+  return false
+}
+
+export function isCheckmate(board, color) {
+  return isKingInCheck(board, color) && !hasAnyLegalMove(board, color)
+}
+
+const BOT_VALUES = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 100 }
+
+/**
+ * Kid-friendly bot move picker for Lesson 6 mini-games (prefers captures or forward advances).
+ */
+export function pickKidBotMove(board, color = 'b', difficulty = 'gentle') {
+  const candidates = []
+  for (const [sq, piece] of Object.entries(board || {})) {
+    if (piece?.color !== color) continue
+    const { moves, captures } = getLegalMoves(board, sq)
+    for (const to of captures) {
+      const target = board[to]
+      candidates.push({ from: sq, to, capture: true, value: BOT_VALUES[target?.type] || 1 })
+    }
+    for (const to of moves) {
+      const fromC = squareToCoords(sq)
+      const toC = squareToCoords(to)
+      const advance = color === 'b' ? toC.row - fromC.row : fromC.row - toC.row
+      candidates.push({ from: sq, to, capture: false, value: advance * 0.25 })
+    }
+  }
+  if (candidates.length === 0) return null
+  if (difficulty === 'gentle') {
+    const goodCaptures = candidates.filter((c) => c.capture)
+    if (goodCaptures.length > 0 && Math.random() < 0.55) {
+      return goodCaptures[Math.floor(Math.random() * goodCaptures.length)]
+    }
+    return candidates[Math.floor(Math.random() * candidates.length)]
+  }
+  candidates.sort((a, b) => b.value - a.value)
+  const topSlice = candidates.slice(0, Math.min(3, candidates.length))
+  return topSlice[Math.floor(Math.random() * topSlice.length)]
+}

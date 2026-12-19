@@ -7,6 +7,7 @@ import {
 import { playSfx, playVoiceClip } from '../../utils/soundManager'
 import StudyBuddy from '../StudyBuddy'
 import ChessLessonOne from './ChessLessonOne'
+import ChessAdvancedLessons from './ChessAdvancedLessons'
 import ChessPiece from './ChessPiece'
 import './ChessAcademy.css'
 
@@ -24,6 +25,7 @@ function ChessAcademy({
   const autoRead = chessPrefs.autoRead ?? true
 
   const [activeLessonChapter, setActiveLessonChapter] = useState(null)
+  const [activeAdvancedLesson, setActiveAdvancedLesson] = useState(null)
 
   const totalChessStars = Object.values(completedChapters).reduce(
     (sum, s) => sum + (s || 0),
@@ -35,6 +37,21 @@ function ChessAcademy({
 
   const nextUnfinishedChapter =
     LESSON_1_CHAPTERS.find((c) => !completedChapters[c.id]) || LESSON_1_CHAPTERS[0]
+
+  if (activeAdvancedLesson) {
+    return (
+      <div className="chess-academy-shell">
+        <ChessAdvancedLessons
+          lessonId={activeAdvancedLesson}
+          boardTheme={boardTheme}
+          pieceStyle={pieceStyle}
+          soundEnabled={soundEnabled}
+          onCompleteChapter={onCompleteChessChapter}
+          onBack={() => setActiveAdvancedLesson(null)}
+        />
+      </div>
+    )
+  }
 
   if (activeLessonChapter) {
     return (
@@ -223,28 +240,51 @@ function ChessAcademy({
         </div>
       </section>
 
-      {/* Future Curriculum Roadmap (Lessons 2-6) */}
+      {/* Lessons 2–6 Interactive Adventures */}
       <section className="chess-roadmap-section">
-        <h3 className="chess-roadmap-heading">🗺️ Upcoming Chess Adventures</h3>
+        <h3 className="chess-roadmap-heading">🗺️ More Chess Adventures (Lessons 2–6)</h3>
         <div className="chess-roadmap-grid">
-          {CHESS_ACADEMY_LESSONS.slice(1).map((lesson) => (
-            <div key={lesson.id} className="chess-roadmap-card">
-              <div
-                className="crm-icon"
-                style={{ backgroundColor: lesson.accent }}
+          {CHESS_ACADEMY_LESSONS.slice(1).map((lesson) => {
+            const lessonStars =
+              lesson.id === 'lesson-6'
+                ? (completedChapters['lesson-6-pawn-wars'] || 0) +
+                  (completedChapters['lesson-6-capture-flag'] || 0)
+                : completedChapters[lesson.id] || 0
+            return (
+              <button
+                key={lesson.id}
+                type="button"
+                className="chess-roadmap-card"
+                style={{
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  border: '2px solid rgba(255, 217, 61, 0.55)',
+                  background: 'rgba(255, 255, 255, 0.12)',
+                }}
+                onClick={() => {
+                  playSfx('tap', soundEnabled)
+                  setActiveAdvancedLesson(lesson.id)
+                }}
               >
-                {lesson.icon}
-              </div>
-              <div className="crm-body">
-                <div className="crm-top">
-                  <span className="crm-num">Lesson {lesson.number}</span>
-                  <span className="crm-soon">🔒 {lesson.badge}</span>
+                <div
+                  className="crm-icon"
+                  style={{ backgroundColor: lesson.accent }}
+                >
+                  {lesson.icon}
                 </div>
-                <div className="crm-title">{lesson.title}</div>
-                <div className="crm-desc">{lesson.subtitle}</div>
-              </div>
-            </div>
-          ))}
+                <div className="crm-body">
+                  <div className="crm-top">
+                    <span className="crm-num">Lesson {lesson.number}</span>
+                    <span className="crm-soon" style={{ background: '#4ade80', color: '#052e16' }}>
+                      {lessonStars > 0 ? `⭐ ${lessonStars}` : '▶ Play'}
+                    </span>
+                  </div>
+                  <div className="crm-title">{lesson.title}</div>
+                  <div className="crm-desc">{lesson.subtitle}</div>
+                </div>
+              </button>
+            )
+          })}
         </div>
       </section>
     </div>

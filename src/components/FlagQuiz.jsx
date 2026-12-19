@@ -2,8 +2,9 @@ import { useState, useCallback, useMemo } from 'react'
 import Feedback from './Feedback'
 import { generateQuizBatch, getContinents } from '../utils/countryUtils'
 import { getFlagUrl } from '../utils/flagLoader'
+import { playSfx, speakText } from '../utils/soundManager'
 
-function FlagQuiz({ onBack }) {
+function FlagQuiz({ onBack, soundEnabled = true, onRecordWorldProgress, onEarnBonusStars }) {
   const [quizType, setQuizType] = useState('flagToName')
   const [selectedContinent, setSelectedContinent] = useState('All')
   const [questions, setQuestions] = useState([])
@@ -16,6 +17,7 @@ function FlagQuiz({ onBack }) {
   const continents = useMemo(() => ['All', ...getContinents()], [])
 
   const startQuiz = useCallback(() => {
+    playSfx('tap', soundEnabled)
     const newQuestions = generateQuizBatch(quizType, selectedContinent, 10)
     if (newQuestions.length > 0) {
       setQuestions(newQuestions)
@@ -24,38 +26,44 @@ function FlagQuiz({ onBack }) {
       setIsComplete(false)
       setQuizStarted(true)
     }
-  }, [quizType, selectedContinent])
+  }, [quizType, selectedContinent, soundEnabled])
 
   const currentQuestion = questions[currentIndex]
 
   const handleAnswer = (choice) => {
     const isCorrect = choice.isCorrect
-    
     if (isCorrect) {
-      setScore(prev => prev + 1)
+      playSfx('correct', soundEnabled)
+      setScore((prev) => prev + 1)
+    } else {
+      playSfx('wrong', soundEnabled)
     }
-    
     setFeedback({ isCorrect, correctAnswer: currentQuestion.correctAnswer })
   }
 
   const handleContinue = useCallback(() => {
     setFeedback(null)
-    
     if (feedback?.isCorrect) {
       if (currentIndex < questions.length - 1) {
-        setCurrentIndex(prev => prev + 1)
+        setCurrentIndex((prev) => prev + 1)
       } else {
+        playSfx('fanfare', soundEnabled)
+        if (onRecordWorldProgress) {
+          onRecordWorldProgress('countries', { bonusStars: 2 })
+        } else {
+          onEarnBonusStars?.(2)
+        }
         setIsComplete(true)
       }
     }
-    // If incorrect, stay on same question (allow retry)
-  }, [feedback, currentIndex, questions.length])
+  }, [feedback, currentIndex, questions.length, soundEnabled, onRecordWorldProgress, onEarnBonusStars])
 
   const handleRestart = () => {
     startQuiz()
   }
 
   const handleBackToSetup = () => {
+    playSfx('tap', soundEnabled)
     setQuizStarted(false)
     setQuestions([])
     setIsComplete(false)
@@ -78,22 +86,34 @@ function FlagQuiz({ onBack }) {
             <h3 className="setup-label">Quiz Type</h3>
             <div className="quiz-type-selector">
               <button
+                type="button"
                 className={`quiz-type-btn ${quizType === 'flagToName' ? 'active' : ''}`}
-                onClick={() => setQuizType('flagToName')}
+                onClick={() => {
+                  playSfx('tap', soundEnabled)
+                  setQuizType('flagToName')
+                }}
               >
                 🏳️ → Name
                 <span className="quiz-type-desc">See flag, pick country</span>
               </button>
               <button
+                type="button"
                 className={`quiz-type-btn ${quizType === 'nameToFlag' ? 'active' : ''}`}
-                onClick={() => setQuizType('nameToFlag')}
+                onClick={() => {
+                  playSfx('tap', soundEnabled)
+                  setQuizType('nameToFlag')
+                }}
               >
                 Name → 🏳️
                 <span className="quiz-type-desc">See country, pick flag</span>
               </button>
               <button
+                type="button"
                 className={`quiz-type-btn ${quizType === 'capital' ? 'active' : ''}`}
-                onClick={() => setQuizType('capital')}
+                onClick={() => {
+                  playSfx('tap', soundEnabled)
+                  setQuizType('capital')
+                }}
               >
                 🏛️ Capitals
                 <span className="quiz-type-desc">See country, pick capital</span>
@@ -104,11 +124,15 @@ function FlagQuiz({ onBack }) {
           <div className="setup-section">
             <h3 className="setup-label">Region</h3>
             <div className="continent-filter">
-              {continents.map(continent => (
+              {continents.map((continent) => (
                 <button
                   key={continent}
+                  type="button"
                   className={`continent-btn ${selectedContinent === continent ? 'active' : ''}`}
-                  onClick={() => setSelectedContinent(continent)}
+                  onClick={() => {
+                    playSfx('tap', soundEnabled)
+                    setSelectedContinent(continent)
+                  }}
                 >
                   {continent}
                 </button>
@@ -116,7 +140,7 @@ function FlagQuiz({ onBack }) {
             </div>
           </div>
 
-          <button className="btn btn-green btn-large" onClick={startQuiz}>
+          <button type="button" className="btn btn-green btn-large" onClick={startQuiz}>
             Start Quiz!
           </button>
         </div>
@@ -149,21 +173,21 @@ function FlagQuiz({ onBack }) {
   if (isComplete) {
     return (
       <div className="completion-screen">
-        <h2 className="title">All Done!</h2>
+        <h2 className="title">World Champion! 🌍</h2>
         <div className="score-display" style={{ fontSize: '1.5rem', marginBottom: '15px' }}>
-          You got {score} out of {questions.length} correct!
+          You got {score} out of {questions.length} correct! (+2 ⭐ Stars)
         </div>
         <div className="feedback-icon" style={{ fontSize: '4rem', marginBottom: '15px' }}>
           {score === questions.length ? '🏆' : score >= questions.length / 2 ? '⭐' : '💪'}
         </div>
         <div className="section-buttons">
-          <button className="btn btn-green" onClick={handleRestart}>
+          <button type="button" className="btn btn-green" onClick={handleRestart}>
             Play Again
           </button>
-          <button className="btn btn-blue" onClick={handleBackToSetup}>
+          <button type="button" className="btn btn-blue" onClick={handleBackToSetup}>
             Change Settings
           </button>
-          <button className="btn btn-back" onClick={onBack}>
+          <button type="button" className="btn btn-back" onClick={onBack}>
             Back to Menu
           </button>
         </div>
@@ -187,8 +211,7 @@ function FlagQuiz({ onBack }) {
           <div
             key={index}
             className={`progress-dot ${
-              index < currentIndex ? 'completed' : 
-              index === currentIndex ? 'current' : ''
+              index < currentIndex ? 'completed' : index === currentIndex ? 'current' : ''
             }`}
           />
         ))}
@@ -203,10 +226,22 @@ function FlagQuiz({ onBack }) {
       <div className="quiz-question">
         {currentQuestion.type === 'flagToName' && (
           <>
-            <p className="question-prompt">Which country has this flag?</p>
+            <div className="question-header-with-speaker">
+              <p className="question-prompt" style={{ marginBottom: 0 }}>
+                Which country has this flag?
+              </p>
+              <button
+                type="button"
+                className="btn-icon-speaker btn-speaker-mini"
+                onClick={() => speakText('Which country has this flag?')}
+                aria-label="Listen to question"
+              >
+                🔊
+              </button>
+            </div>
             <div className="quiz-flag-display">
-              <img 
-                src={getFlagUrl(currentQuestion.flag)} 
+              <img
+                src={getFlagUrl(currentQuestion.flag)}
                 alt="Mystery flag"
                 className="quiz-flag"
               />
@@ -215,6 +250,7 @@ function FlagQuiz({ onBack }) {
               {currentQuestion.choices.map((choice, index) => (
                 <button
                   key={index}
+                  type="button"
                   className="btn quiz-choice-btn"
                   onClick={() => handleAnswer(choice)}
                   disabled={feedback !== null}
@@ -228,17 +264,32 @@ function FlagQuiz({ onBack }) {
 
         {currentQuestion.type === 'nameToFlag' && (
           <>
-            <p className="question-prompt">Which flag belongs to <strong>{currentQuestion.countryName}</strong>?</p>
+            <div className="question-header-with-speaker">
+              <p className="question-prompt" style={{ marginBottom: 0 }}>
+                Which flag belongs to <strong>{currentQuestion.countryName}</strong>?
+              </p>
+              <button
+                type="button"
+                className="btn-icon-speaker btn-speaker-mini"
+                onClick={() =>
+                  speakText(`Which flag belongs to ${currentQuestion.countryName}?`)
+                }
+                aria-label="Listen to country name"
+              >
+                🔊
+              </button>
+            </div>
             <div className="quiz-flag-choices">
               {currentQuestion.choices.map((choice, index) => (
                 <button
                   key={index}
+                  type="button"
                   className="flag-choice-btn"
                   onClick={() => handleAnswer(choice)}
                   disabled={feedback !== null}
                 >
-                  <img 
-                    src={getFlagUrl(choice.flag)} 
+                  <img
+                    src={getFlagUrl(choice.flag)}
                     alt={`Flag option ${index + 1}`}
                     className="flag-choice-img"
                   />
@@ -250,10 +301,24 @@ function FlagQuiz({ onBack }) {
 
         {currentQuestion.type === 'capital' && (
           <>
-            <p className="question-prompt">What is the capital of <strong>{currentQuestion.countryName}</strong>?</p>
+            <div className="question-header-with-speaker">
+              <p className="question-prompt" style={{ marginBottom: 0 }}>
+                What is the capital of <strong>{currentQuestion.countryName}</strong>?
+              </p>
+              <button
+                type="button"
+                className="btn-icon-speaker btn-speaker-mini"
+                onClick={() =>
+                  speakText(`What is the capital of ${currentQuestion.countryName}?`)
+                }
+                aria-label="Listen to question"
+              >
+                🔊
+              </button>
+            </div>
             <div className="quiz-flag-display">
-              <img 
-                src={getFlagUrl(currentQuestion.flag)} 
+              <img
+                src={getFlagUrl(currentQuestion.flag)}
                 alt={`Flag of ${currentQuestion.countryName}`}
                 className="quiz-flag"
               />
@@ -262,6 +327,7 @@ function FlagQuiz({ onBack }) {
               {currentQuestion.choices.map((choice, index) => (
                 <button
                   key={index}
+                  type="button"
                   className="btn quiz-choice-btn"
                   onClick={() => handleAnswer(choice)}
                   disabled={feedback !== null}
@@ -276,10 +342,7 @@ function FlagQuiz({ onBack }) {
 
       {/* Feedback overlay */}
       {feedback && (
-        <Feedback
-          isCorrect={feedback.isCorrect}
-          onContinue={handleContinue}
-        />
+        <Feedback isCorrect={feedback.isCorrect} onContinue={handleContinue} />
       )}
     </div>
   )

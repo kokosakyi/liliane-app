@@ -1,0 +1,376 @@
+/* Shared styling for Liliane App's expanded Magic Door studios and arcade games */
+
+.mod-shell {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 4px 16px;
+  color: var(--chalk-white);
+}
+
+.mod-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mod-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--chalk-white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mod-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--chalk-white);
+}
+
+.mod-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mod-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--chalk-white);
+  font-family: var(--font-playful);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.mod-tab:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.mod-tab.active {
+  background: var(--accent-yellow);
+  color: #422006;
+  border-color: #ffffff;
+}
+
+.mod-panel {
+  background: rgba(15, 23, 42, 0.28);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mod-subhead {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--chalk-white);
+}
+
+.mod-copy {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgba(248, 250, 252, 0.92);
+}
+
+.mod-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.mod-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mod-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mod-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mod-grid-auto { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+
+.mod-card {
+  background: rgba(255, 255, 255, 0.11);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--chalk-white);
+  font-family: var(--font-playful);
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+button.mod-card {
+  cursor: pointer;
+}
+
+button.mod-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--accent-yellow);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.mod-card.is-selected {
+  border-color: var(--accent-yellow);
+  background: rgba(255, 217, 61, 0.22);
+  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.28);
+}
+
+.mod-card.is-correct {
+  border-color: #4ade80;
+  background: rgba(74, 222, 128, 0.24);
+}
+
+.mod-card.is-wrong {
+  border-color: #fb7185;
+  background: rgba(251, 113, 133, 0.24);
+}
+
+.mod-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mod-row-center {
+  justify-content: center;
+}
+
+.mod-row-between {
+  justify-content: space-between;
+}
+
+.mod-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--chalk-white);
+}
+
+.mod-banner {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.96rem;
+  background: rgba(255, 217, 61, 0.18);
+  border: 2px solid rgba(255, 217, 61, 0.55);
+  color: #fef08a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mod-banner.is-success {
+  background: rgba(74, 222, 128, 0.22);
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.mod-banner.is-nudge {
+  background: rgba(251, 146, 60, 0.22);
+  border-color: #fb923c;
+  color: #ffedd5;
+}
+
+.mod-choice-btn {
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--chalk-white);
+  font-family: var(--font-playful);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.mod-choice-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.mod-choice-btn.is-correct {
+  background: #22c55e;
+  color: #052e16;
+  border-color: #bbf7d0;
+}
+
+.mod-choice-btn.is-wrong {
+  background: #fb7185;
+  color: #4c0519;
+  border-color: #fecdd3;
+}
+
+.mod-choice-btn.is-active {
+  background: var(--accent-yellow);
+  color: #422006;
+  border-color: #ffffff;
+}
+
+.mod-canvas-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  background: #ffffff;
+  touch-action: none;
+  user-select: none;
+}
+
+/* ==================== DAYLIGHT THEME ==================== */
+.app.theme-daylight .mod-shell {
+  color: #1e293b;
+}
+
+.app.theme-daylight .mod-title,
+.app.theme-daylight .mod-subhead {
+  color: #0f172a;
+}
+
+.app.theme-daylight .mod-copy {
+  color: #334155;
+}
+
+.app.theme-daylight .mod-stat-pill {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.app.theme-daylight .mod-tab {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.app.theme-daylight .mod-tab:hover {
+  background: #e2e8f0;
+}
+
+.app.theme-daylight .mod-tab.active {
+  background: #f59e0b;
+  color: #ffffff;
+  border-color: #d97706;
+}
+
+.app.theme-daylight .mod-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.app.theme-daylight .mod-card {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.app.theme-daylight button.mod-card:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #3b82f6;
+}
+
+.app.theme-daylight .mod-card.is-selected {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.app.theme-daylight .mod-card.is-correct {
+  background: #dcfce7;
+  border-color: #22c55e;
+}
+
+.app.theme-daylight .mod-card.is-wrong {
+  background: #ffe4e6;
+  border-color: #f43f5e;
+}
+
+.app.theme-daylight .mod-badge {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.app.theme-daylight .mod-banner {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #78350f;
+}
+
+.app.theme-daylight .mod-banner.is-success {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #14532d;
+}
+
+.app.theme-daylight .mod-banner.is-nudge {
+  background: #ffedd5;
+  border-color: #f97316;
+  color: #7c2d12;
+}
+
+.app.theme-daylight .mod-choice-btn {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.app.theme-daylight .mod-choice-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.app.theme-daylight .mod-choice-btn.is-active {
+  background: #f59e0b;
+  color: #ffffff;
+  border-color: #d97706;
+}
+
+.app.theme-daylight .mod-canvas-wrap {
+  border-color: #94a3b8;
+}
+
+@media (max-width: 720px) {
+  .mod-grid-3,
+  .mod-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .mod-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

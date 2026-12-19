@@ -163,6 +163,47 @@ function ParentCorner({
             </div>
             <div className="stat-lbl">Slider Puzzles</div>
           </div>
+          <div className="parent-stat-card">
+            <div className="stat-val">
+              🛂 {(profile.worldProgress?.countries?.meta?.passportStamps || []).length}/7
+            </div>
+            <div className="stat-lbl">World Stamps</div>
+          </div>
+        </div>
+
+        {/* New Magic Doors Progress Strip */}
+        <div className="parent-settings-box" style={{ marginBottom: '12px' }}>
+          <div className="parent-label" style={{ marginBottom: '6px' }}>
+            ✨ All Magic Doors Stars
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            {[
+              ['🚀 Science', profile.worldProgress?.science?.stars || 0],
+              ['🎵 Music', profile.worldProgress?.music?.stars || 0],
+              ['🤖 Code Bot', profile.worldProgress?.coding?.stars || 0],
+              ['🎨 Art Lab', profile.worldProgress?.art?.stars || 0],
+              ['🗣️ Languages', profile.worldProgress?.languages?.stars || 0],
+              ['📚 Stories', profile.worldProgress?.stories?.stars || 0],
+              ['🕰️ Life Skills', profile.worldProgress?.life?.stars || 0],
+              ['📖 Read Builders', profile.worldProgress?.readingBuilders?.stars || 0],
+              ['🕹️ Arcade', profile.worldProgress?.arcade?.stars || 0],
+              ['🦖 Dinosaurs', profile.worldProgress?.dinosaurs?.stars || 0],
+              ['🌍 World', profile.worldProgress?.countries?.stars || 0],
+            ].map(([lbl, val]) => (
+              <span
+                key={lbl}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  background: 'rgba(255,255,255,0.12)',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                }}
+              >
+                {lbl}: ⭐ {val}
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Profile & Unlock Settings */}

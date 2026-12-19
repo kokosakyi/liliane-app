@@ -1,6 +1,6 @@
 import { PORTAL_MODULES } from '../utils/portalConfig'
 import { MATH_TRACK, READING_TRACK } from '../utils/curriculumData'
-import { getCurrentFrontierNodes, getMathBuildersStars, isNodeUnlocked } from '../utils/storage'
+import { getCurrentFrontierNodes, getMathBuildersStars, getWorldStars, isNodeUnlocked } from '../utils/storage'
 import { playSfx, speakText } from '../utils/soundManager'
 import './PortalWorldView.css'
 
@@ -221,8 +221,8 @@ function PortalWorldView({
       {portalId === 'reading' && (
         <div className="portal-world-body">
           <section className="portal-section">
-            <h2 className="portal-section-heading">🎤 Word Play</h2>
-            <div className="portal-quick-grid is-one">
+            <h2 className="portal-section-heading">🎤 Word Play &amp; Phonics Labs</h2>
+            <div className="portal-quick-grid is-two" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
               <button
                 type="button"
                 className="portal-big-card portal-featured-card card-purple"
@@ -234,6 +234,21 @@ function PortalWorldView({
                   <span className="pbc-sub">Build fun picture words with tiles!</span>
                 </div>
                 <span className="pbc-pill">▶ Play</span>
+              </button>
+
+              <button
+                type="button"
+                className="portal-big-card portal-featured-card card-blue"
+                onClick={() => launch('reading-builders')}
+              >
+                <span className="pbc-emoji" aria-hidden="true">📚</span>
+                <div className="pbc-copy">
+                  <span className="pbc-title">Reading Builders Lab</span>
+                  <span className="pbc-sub">
+                    Sound boxes, word spinner, beats &amp; read-along! ({getWorldStars(profile, 'readingBuilders')} ⭐)
+                  </span>
+                </div>
+                <span className="pbc-pill">▶ Enter</span>
               </button>
             </div>
           </section>
@@ -292,17 +307,32 @@ function PortalWorldView({
         </div>
       )}
 
-      {/* FLAGS WORLD SUB-ITEMS */}
+      {/* WORLD EXPLORER SUB-ITEMS (FLAGS + MAP) */}
       {portalId === 'countries' && (
         <div className="portal-world-body is-centered">
-          <div className="portal-duo-grid">
+          <div className="portal-quick-grid is-three">
+            <button
+              type="button"
+              className="portal-showcase-card card-green"
+              onClick={() => launch('world-map')}
+            >
+              <div className="psc-emoji-stage">
+                <span className="psc-stage-main" aria-hidden="true">🗺️</span>
+                <span className="psc-stage-float" aria-hidden="true">🛂</span>
+              </div>
+              <span className="psc-title">World Map &amp; Stamps</span>
+              <span className="psc-cta">
+                ▶ Explore ({(profile?.worldProgress?.countries?.meta?.passportStamps || []).length}/7)
+              </span>
+            </button>
+
             <button
               type="button"
               className="portal-showcase-card card-blue"
               onClick={() => launch('country-learn')}
             >
               <div className="psc-emoji-stage">
-                <span className="psc-stage-main" aria-hidden="true">🗺️</span>
+                <span className="psc-stage-main" aria-hidden="true">🚩</span>
                 <span className="psc-stage-float" aria-hidden="true">🌍</span>
               </div>
               <span className="psc-title">Explore Flags</span>
@@ -322,6 +352,74 @@ function PortalWorldView({
               <span className="psc-cta">▶ Play</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* BRAIN GAMES ARCADE SUB-ITEMS */}
+      {portalId === 'puzzles' && (
+        <div className="portal-world-body">
+          <section className="portal-section">
+            <h2 className="portal-section-heading">🕹️ Pick a Brain Game</h2>
+            <div className="portal-quick-grid is-three">
+              {[
+                {
+                  id: 'slider',
+                  title: 'Sliding Tile Puzzles',
+                  emoji: '🧩',
+                  image: '/assets/nano/arcade-slider.png',
+                  cardClass: 'card-purple',
+                },
+                {
+                  id: 'arcade-memory',
+                  title: 'Memory Match',
+                  emoji: '🃏',
+                  image: '/assets/nano/arcade-memory.png',
+                  cardClass: 'card-blue',
+                },
+                {
+                  id: 'arcade-sudoku',
+                  title: 'Picture Sudoku',
+                  emoji: '🔢',
+                  image: '/assets/nano/arcade-sudoku.png',
+                  cardClass: 'card-green',
+                },
+                {
+                  id: 'arcade-tangram',
+                  title: 'Shape Tangrams',
+                  emoji: '🔶',
+                  image: '/assets/nano/arcade-tangram.png',
+                  cardClass: 'card-yellow',
+                },
+                {
+                  id: 'arcade-spotdiff',
+                  title: 'Spot the Difference',
+                  emoji: '🔎',
+                  image: '/assets/nano/arcade-spotdiff.png',
+                  cardClass: 'card-pink',
+                },
+              ].map((game) => (
+                <button
+                  key={game.id}
+                  type="button"
+                  className={`portal-big-card portal-arcade-card ${game.cardClass}`}
+                  onClick={() => launch(game.id)}
+                >
+                  <div className="portal-arcade-art-wrap">
+                    <img
+                      src={game.image}
+                      alt={game.title}
+                      className="portal-arcade-art-img"
+                    />
+                    <span className="portal-arcade-badge" aria-hidden="true">
+                      {game.emoji}
+                    </span>
+                  </div>
+                  <span className="pbc-title">{game.title}</span>
+                  <span className="pbc-pill">▶ Play</span>
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
       )}
     </div>

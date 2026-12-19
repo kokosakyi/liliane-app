@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import PortalHub from './components/PortalHub'
 import PortalWorldView from './components/PortalWorldView'
 import Addition from './components/Addition'
@@ -25,6 +25,7 @@ import {
   getTotalStars,
   getUnlockedStickers,
   loadRootState,
+  normalizeWorldProgress,
   recordBonusSessionCompletion,
   recordChessChapterCompletion,
   recordMathBuildersLessonCompletion,
@@ -32,12 +33,28 @@ import {
   recordMathBuildersWarmupCompletion,
   recordNodeCompletion,
   recordSliderPuzzleCompletion,
+  recordWorldProgress,
   saveRootState,
   updateChessPreferences,
   updateMathBuildersPreferences,
   updateSliderPreferences,
 } from './utils/storage'
 import { playSfx } from './utils/soundManager'
+
+// Lazy-load expanded studios & arcade modules to keep the initial bundle fast
+const ScienceLab = lazy(() => import('./components/science/ScienceLab'))
+const MusicStudio = lazy(() => import('./components/music/MusicStudio'))
+const CodeBotLab = lazy(() => import('./components/coding/CodeBotLab'))
+const ArtStudio = lazy(() => import('./components/art/ArtStudio'))
+const LanguageCafe = lazy(() => import('./components/languages/LanguageCafe'))
+const StoryTheater = lazy(() => import('./components/stories/StoryTheater'))
+const LifeSkillsWorld = lazy(() => import('./components/life/LifeSkillsWorld'))
+const ReadingBuilders = lazy(() => import('./components/reading/ReadingBuilders'))
+const WorldMapExplorer = lazy(() => import('./components/world/WorldMapExplorer'))
+const MemoryMatch = lazy(() => import('./components/arcade/MemoryMatch'))
+const PictureSudoku = lazy(() => import('./components/arcade/PictureSudoku'))
+const TangramPuzzles = lazy(() => import('./components/arcade/TangramPuzzles'))
+const SpotDifference = lazy(() => import('./components/arcade/SpotDifference'))
 
 function App() {
   const [rootState, setRootState] = useState(() => loadRootState())
@@ -141,6 +158,7 @@ function App() {
         autoRead: activeProfile.mathBuildersProgress?.autoRead ?? true,
         showLegacyMathPath: activeProfile.mathBuildersProgress?.showLegacyMathPath ?? false,
       },
+      worldProgress: normalizeWorldProgress({}),
     })
   }
 
@@ -213,6 +231,33 @@ function App() {
         p.id === activeProfile.id ? nextProfile : p,
       ),
     }))
+  }
+
+  const handleRecordWorldProgress = (worldId, payload = {}) => {
+    const prevStarsTotal = getTotalStars(activeProfile)
+    const prevUnlockedIds = new Set(
+      getUnlockedStickers(prevStarsTotal).map((s) => s.id),
+    )
+
+    const { nextProfile, newStarsAdded } = recordWorldProgress(
+      activeProfile,
+      worldId,
+      payload,
+    )
+
+    setRootState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) =>
+        p.id === activeProfile.id ? nextProfile : p,
+      ),
+    }))
+
+    const newStarsTotal = getTotalStars(nextProfile)
+    const newlyUnlockedStickers = getUnlockedStickers(newStarsTotal).filter(
+      (s) => !prevUnlockedIds.has(s.id),
+    )
+
+    return { newStarsAdded, newlyUnlockedStickers }
   }
 
   const handleUpdateChessPrefs = (patch) => {
@@ -468,6 +513,7 @@ function App() {
         return (
           <StickerBook
             appState={activeProfile}
+            soundEnabled={rootState.soundEnabled}
             onBack={() => setCurrentView('portals')}
           />
         )
@@ -475,7 +521,8 @@ function App() {
       case 'portal-math':
       case 'portal-reading':
       case 'portal-dinosaurs':
-      case 'portal-countries': {
+      case 'portal-countries':
+      case 'portal-puzzles': {
         const portalId = currentView.replace('portal-', '')
         return (
           <PortalWorldView
@@ -496,6 +543,8 @@ function App() {
         return (
           <Addition
             difficulty={difficulty}
+            soundEnabled={rootState.soundEnabled}
+            onEarnBonusStars={handleEarnBonusStars}
             onBack={() => setCurrentView('portal-math')}
           />
         )
@@ -504,6 +553,8 @@ function App() {
         return (
           <Subtraction
             difficulty={difficulty}
+            soundEnabled={rootState.soundEnabled}
+            onEarnBonusStars={handleEarnBonusStars}
             onBack={() => setCurrentView('portal-math')}
           />
         )
@@ -512,15 +563,39 @@ function App() {
         return (
           <StoryProblems
             difficulty={difficulty}
+            soundEnabled={rootState.soundEnabled}
+            onEarnBonusStars={handleEarnBonusStars}
             onBack={() => setCurrentView('portal-math')}
           />
         )
 
       case 'country-learn':
-        return <CountryLearning onBack={() => setCurrentView('portal-countries')} />
+        return (
+          <CountryLearning
+            soundEnabled={rootState.soundEnabled}
+            onBack={() => setCurrentView('portal-countries')}
+          />
+        )
 
       case 'flag-quiz':
-        return <FlagQuiz onBack={() => setCurrentView('portal-countries')} />
+        return (
+          <FlagQuiz
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onEarnBonusStars={handleEarnBonusStars}
+            onBack={() => setCurrentView('portal-countries')}
+          />
+        )
+
+      case 'world-map':
+        return (
+          <WorldMapExplorer
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portal-countries')}
+          />
+        )
 
       case 'dinosaur-learn':
         return (
@@ -534,6 +609,7 @@ function App() {
         return (
           <DinosaurQuiz
             soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
             onEarnBonusStars={handleEarnBonusStars}
             onBack={() => setCurrentView('portal-dinosaurs')}
           />
@@ -545,6 +621,122 @@ function App() {
             soundEnabled={rootState.soundEnabled}
             onEarnBonusStars={handleEarnBonusStars}
             onBack={() => setCurrentView('portal-reading')}
+          />
+        )
+
+      case 'reading-builders':
+        return (
+          <ReadingBuilders
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portal-reading')}
+          />
+        )
+
+      case 'portal-science':
+        return (
+          <ScienceLab
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'portal-music':
+        return (
+          <MusicStudio
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'portal-coding':
+        return (
+          <CodeBotLab
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'portal-art':
+        return (
+          <ArtStudio
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'portal-languages':
+        return (
+          <LanguageCafe
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'portal-stories':
+        return (
+          <StoryTheater
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'portal-life':
+        return (
+          <LifeSkillsWorld
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portals')}
+          />
+        )
+
+      case 'arcade-memory':
+        return (
+          <MemoryMatch
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portal-puzzles')}
+          />
+        )
+
+      case 'arcade-sudoku':
+        return (
+          <PictureSudoku
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portal-puzzles')}
+          />
+        )
+
+      case 'arcade-tangram':
+        return (
+          <TangramPuzzles
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portal-puzzles')}
+          />
+        )
+
+      case 'arcade-spotdiff':
+        return (
+          <SpotDifference
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
+            onBack={() => setCurrentView('portal-puzzles')}
           />
         )
 
@@ -579,7 +771,7 @@ function App() {
             soundEnabled={rootState.soundEnabled}
             onUpdateSliderPrefs={handleUpdateSliderPrefs}
             onCompleteSliderPuzzle={handleCompleteSliderPuzzle}
-            onBack={() => setCurrentView('portals')}
+            onBack={() => setCurrentView('portal-puzzles')}
           />
         )
 
@@ -738,7 +930,11 @@ function App() {
           </div>
         </header>
 
-        <div className="blackboard-frame">{renderMainContent()}</div>
+        <div className="blackboard-frame">
+          <Suspense fallback={<div className="chalk-text" style={{ padding: 24, textAlign: 'center' }}>✨ Opening magic door...</div>}>
+            {renderMainContent()}
+          </Suspense>
+        </div>
       </div>
 
       <ParentCorner

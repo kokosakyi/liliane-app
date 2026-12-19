@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { PORTAL_MODULES } from '../utils/portalConfig'
+import { useEffect, useMemo, useState } from 'react'
+import { PORTAL_CATEGORIES, PORTAL_MODULES } from '../utils/portalConfig'
 import {
   MATH_TRACK,
   READING_TRACK,
@@ -10,6 +10,7 @@ import {
   getMathBuildersStars,
   getTotalStars,
   getUnlockedStickers,
+  getWorldStars,
   isDailyPracticeDoneToday,
 } from '../utils/storage'
 import { playSfx } from '../utils/soundManager'
@@ -23,12 +24,18 @@ function PortalHub({
   onOpenStickers,
 }) {
   const [openingDoor, setOpeningDoor] = useState(null)
+  const [activeCategory, setActiveCategory] = useState('all')
 
   const activeBuddy =
     STUDY_BUDDIES.find((b) => b.id === profile?.buddyId) || STUDY_BUDDIES[0]
   const dailyDone = isDailyPracticeDoneToday(profile)
   const totalStars = getTotalStars(profile)
   const unlockedStickers = getUnlockedStickers(totalStars)
+
+  const visibleDoors = useMemo(() => {
+    if (activeCategory === 'all') return PORTAL_MODULES
+    return PORTAL_MODULES.filter((d) => d.category === activeCategory)
+  }, [activeCategory])
 
   useEffect(() => {
     if (!openingDoor) return undefined
@@ -47,10 +54,11 @@ function PortalHub({
       return legacyStars + getMathBuildersStars(profile)
     }
     if (doorId === 'reading') {
-      return READING_TRACK.reduce(
+      const pathStars = READING_TRACK.reduce(
         (sum, n) => sum + (profile?.nodeProgress?.[n.id]?.stars || 0),
         0,
       )
+      return pathStars + getWorldStars(profile, 'readingBuilders')
     }
     if (doorId === 'chess') {
       return Object.values(profile?.chessProgress?.completedChapters || {}).reduce(
@@ -59,12 +67,13 @@ function PortalHub({
       )
     }
     if (doorId === 'puzzles') {
-      return Object.values(profile?.sliderProgress?.solvedPuzzles || {}).reduce(
+      const sliderStars = Object.values(profile?.sliderProgress?.solvedPuzzles || {}).reduce(
         (sum, item) => sum + (item?.stars || 0),
         0,
       )
+      return sliderStars + getWorldStars(profile, 'arcade')
     }
-    return null
+    return getWorldStars(profile, doorId)
   }
 
   const handleDoorClick = (door) => {
@@ -134,9 +143,36 @@ function PortalHub({
         </div>
       </div>
 
-      {/* 6 Arched 3D Storybook Portal Doors */}
+      {/* Category Filter Tabs */}
+      <div className="portal-category-bar" role="tablist" aria-label="Filter magic doors">
+        {PORTAL_CATEGORIES.map((cat) => {
+          const count =
+            cat.id === 'all'
+              ? PORTAL_MODULES.length
+              : PORTAL_MODULES.filter((d) => d.category === cat.id).length
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === cat.id}
+              className={`portal-cat-pill ${activeCategory === cat.id ? 'active' : ''}`}
+              onClick={() => {
+                playSfx('tap', soundEnabled)
+                setActiveCategory(cat.id)
+              }}
+            >
+              <span aria-hidden="true">{cat.icon}</span>
+              <span>{cat.label}</span>
+              <span className="portal-cat-count">{count}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Arched 3D Storybook Portal Doors */}
       <div className="portal-doors-grid">
-        {PORTAL_MODULES.map((door) => {
+        {visibleDoors.map((door) => {
           const isOpening = openingDoor?.id === door.id
           const starCount = getDoorStars(door.id)
 
@@ -216,9 +252,9 @@ function PortalHub({
                   {door.icon}
                 </span>
                 <span className="portal-nameplate-title">{door.title}</span>
-                {starCount !== null && starCount > 0 && (
-                  <span className="portal-nameplate-stars">⭐ {starCount}</span>
-                )}
+                <span className="portal-nameplate-stars">
+                  {starCount > 0 ? `⭐ ${starCount}` : 'NEW'}
+                </span>
               </div>
             </button>
           )

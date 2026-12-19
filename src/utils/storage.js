@@ -28,6 +28,49 @@ export const DEFAULT_MATH_BUILDERS_PROGRESS = {
   unlockedUpToUnit: 1,
 }
 
+export const WORLD_PROGRESS_KEYS = [
+  'dinosaurs',
+  'countries',
+  'science',
+  'music',
+  'coding',
+  'art',
+  'languages',
+  'stories',
+  'life',
+  'readingBuilders',
+  'arcade',
+]
+
+function makeEmptyWorldEntry() {
+  return { stars: 0, bonusStars: 0, completed: {}, meta: {} }
+}
+
+export const DEFAULT_WORLD_PROGRESS = WORLD_PROGRESS_KEYS.reduce((acc, key) => {
+  acc[key] = makeEmptyWorldEntry()
+  return acc
+}, {})
+
+export function normalizeWorldProgress(raw = {}) {
+  const result = {}
+  for (const key of WORLD_PROGRESS_KEYS) {
+    const entry = raw?.[key] || {}
+    const completed = { ...(entry.completed || {}) }
+    const bonusStars = Number(entry.bonusStars) || 0
+    const completedStars = Object.values(completed).reduce(
+      (sum, val) => sum + (Number(val) || 0),
+      0,
+    )
+    result[key] = {
+      stars: Math.max(Number(entry.stars) || 0, completedStars + bonusStars),
+      bonusStars,
+      completed,
+      meta: { ...(entry.meta || {}) },
+    }
+  }
+  return result
+}
+
 function normalizeMathBuildersProgress(raw = {}) {
   return {
     ...DEFAULT_MATH_BUILDERS_PROGRESS,
@@ -50,6 +93,7 @@ export function createProfile({
   chessProgress = { ...DEFAULT_CHESS_PROGRESS },
   sliderProgress = { ...DEFAULT_SLIDER_PROGRESS },
   mathBuildersProgress = { ...DEFAULT_MATH_BUILDERS_PROGRESS },
+  worldProgress = {},
 } = {}) {
   return {
     id,
@@ -71,6 +115,7 @@ export function createProfile({
       solvedPuzzles: { ...(sliderProgress?.solvedPuzzles || {}) },
     },
     mathBuildersProgress: normalizeMathBuildersProgress(mathBuildersProgress),
+    worldProgress: normalizeWorldProgress(worldProgress),
   }
 }
 
@@ -121,6 +166,7 @@ export function loadRootState() {
             createProfile({
               ...p,
               mathBuildersProgress: normalizeMathBuildersProgress(p.mathBuildersProgress),
+              worldProgress: normalizeWorldProgress(p.worldProgress),
             }),
           ),
         }
@@ -180,6 +226,10 @@ export function getMathBuildersStars(profile) {
   return lessonStars + capStars
 }
 
+export function getWorldStars(profile, worldId) {
+  return profile?.worldProgress?.[worldId]?.stars || 0
+}
+
 export function getTotalStars(profile) {
   if (!profile) return 0
   const nodeStars = Object.values(profile.nodeProgress || {}).reduce(
@@ -193,7 +243,56 @@ export function getTotalStars(profile) {
     profile.sliderProgress?.solvedPuzzles || {},
   ).reduce((sum, item) => sum + (item?.stars || 0), 0)
   const mathBuildersStars = getMathBuildersStars(profile)
-  return nodeStars + chessStars + sliderStars + mathBuildersStars + (profile.bonusStars || 0)
+  const worldStars = Object.values(profile.worldProgress || {}).reduce(
+    (sum, entry) => sum + (Number(entry?.stars) || 0),
+    0,
+  )
+  return nodeStars + chessStars + sliderStars + mathBuildersStars + worldStars + (profile.bonusStars || 0)
+}
+
+export function recordWorldProgress(
+  profile,
+  worldId,
+  { activityId = null, earnedStars = 0, bonusStars = 0, metaPatch = null } = {},
+) {
+  const prevAll = normalizeWorldProgress(profile?.worldProgress)
+  const prev = prevAll[worldId] || makeEmptyWorldEntry()
+  const prevStars = prev.stars || 0
+  const nextCompleted = { ...prev.completed }
+
+  if (activityId && earnedStars > 0) {
+    nextCompleted[activityId] = Math.max(Number(nextCompleted[activityId]) || 0, earnedStars)
+  }
+
+  const nextBonusStars = (prev.bonusStars || 0) + (Number(bonusStars) || 0)
+  const completedSum = Object.values(nextCompleted).reduce(
+    (sum, val) => sum + (Number(val) || 0),
+    0,
+  )
+  const nextStars = Math.max(prevStars, completedSum + nextBonusStars)
+  const nextMeta = metaPatch ? { ...prev.meta, ...metaPatch } : { ...prev.meta }
+
+  const nextProfile = {
+    ...profile,
+    streak:
+      earnedStars > 0 || bonusStars > 0
+        ? updateStreakOnActivity(profile?.streak)
+        : profile?.streak,
+    worldProgress: {
+      ...prevAll,
+      [worldId]: {
+        stars: nextStars,
+        bonusStars: nextBonusStars,
+        completed: nextCompleted,
+        meta: nextMeta,
+      },
+    },
+  }
+
+  return {
+    nextProfile,
+    newStarsAdded: Math.max(0, nextStars - prevStars),
+  }
 }
 
 export function getUnlockedStickers(totalStars) {

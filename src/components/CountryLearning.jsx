@@ -1,13 +1,14 @@
 import { useState, useMemo } from 'react'
 import CountryCard from './CountryCard'
 import { getCountriesByContinent, getContinents } from '../utils/countryUtils'
+import { playSfx } from '../utils/soundManager'
 
-function CountryLearning({ onBack }) {
+function CountryLearning({ onBack, soundEnabled = true }) {
   const [selectedContinent, setSelectedContinent] = useState('All')
   const [currentIndex, setCurrentIndex] = useState(0)
-  
+
   const continents = useMemo(() => ['All', ...getContinents()], [])
-  
+
   const countries = useMemo(() => {
     return getCountriesByContinent(selectedContinent)
   }, [selectedContinent])
@@ -15,16 +16,19 @@ function CountryLearning({ onBack }) {
   const currentCountry = countries[currentIndex]
 
   const handleContinentChange = (continent) => {
+    playSfx('tap', soundEnabled)
     setSelectedContinent(continent)
     setCurrentIndex(0)
   }
 
   const handlePrevious = () => {
-    setCurrentIndex(prev => (prev > 0 ? prev - 1 : countries.length - 1))
+    playSfx('tap', soundEnabled)
+    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : countries.length - 1))
   }
 
   const handleNext = () => {
-    setCurrentIndex(prev => (prev < countries.length - 1 ? prev + 1 : 0))
+    playSfx('tap', soundEnabled)
+    setCurrentIndex((prev) => (prev < countries.length - 1 ? prev + 1 : 0))
   }
 
   if (!currentCountry) {
@@ -34,7 +38,7 @@ function CountryLearning({ onBack }) {
           <button className="btn btn-back btn-small" onClick={onBack}>
             ← Back
           </button>
-          <h2 className="section-title">Learn Countries 🌍</h2>
+          <h2 className="section-title">Explore Flags 🌍</h2>
           <div style={{ width: '80px' }}></div>
         </div>
         <p className="chalk-text">No countries found for this filter.</p>
@@ -48,15 +52,16 @@ function CountryLearning({ onBack }) {
         <button className="btn btn-back btn-small" onClick={onBack}>
           ← Back
         </button>
-        <h2 className="section-title">Learn Countries 🌍</h2>
+        <h2 className="section-title">Explore Flags 🌍</h2>
         <div style={{ width: '80px' }}></div>
       </div>
 
       {/* Continent filter */}
       <div className="continent-filter">
-        {continents.map(continent => (
+        {continents.map((continent) => (
           <button
             key={continent}
+            type="button"
             className={`continent-btn ${selectedContinent === continent ? 'active' : ''}`}
             onClick={() => handleContinentChange(continent)}
           >
@@ -74,8 +79,9 @@ function CountryLearning({ onBack }) {
 
       {/* Country card */}
       <div className="flashcard-container">
-        <button 
-          className="nav-arrow nav-arrow-left" 
+        <button
+          type="button"
+          className="nav-arrow nav-arrow-left"
           onClick={handlePrevious}
           aria-label="Previous country"
         >
@@ -84,8 +90,9 @@ function CountryLearning({ onBack }) {
 
         <CountryCard country={currentCountry} />
 
-        <button 
-          className="nav-arrow nav-arrow-right" 
+        <button
+          type="button"
+          className="nav-arrow nav-arrow-right"
           onClick={handleNext}
           aria-label="Next country"
         >
@@ -102,7 +109,10 @@ function CountryLearning({ onBack }) {
               className={`progress-dot ${
                 index === currentIndex ? 'current' : ''
               }`}
-              onClick={() => setCurrentIndex(index)}
+              onClick={() => {
+                playSfx('tap', soundEnabled)
+                setCurrentIndex(index)
+              }}
             />
           ))}
         </div>
