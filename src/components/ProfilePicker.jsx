@@ -156,6 +156,11 @@ function ProfilePicker({
   return (
     <div className="profile-picker-screen">
       <div className="picker-header">
+        <div className="dave-greeting-banner" aria-label="Welcome greeting">
+          <span className="dave-greeting-rule" aria-hidden="true" />
+          <span className="dave-greeting-text">Hello, Dave</span>
+          <span className="dave-greeting-rule" aria-hidden="true" />
+        </div>
         <h1 className="title">🌟 Who’s Learning Today?</h1>
         <p className="subtitle chalk-text">
           Pick your profile to jump into your own Adventure World!
