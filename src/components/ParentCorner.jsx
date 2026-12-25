@@ -186,6 +186,7 @@ function ParentCorner({
               ['📚 Stories', profile.worldProgress?.stories?.stars || 0],
               ['🕰️ Life Skills', profile.worldProgress?.life?.stars || 0],
               ['📖 Read Builders', profile.worldProgress?.readingBuilders?.stars || 0],
+              ['📘 Manga Math', profile.worldProgress?.mangaMath?.stars || 0],
               ['🕹️ Arcade', profile.worldProgress?.arcade?.stars || 0],
               ['🦖 Dinosaurs', profile.worldProgress?.dinosaurs?.stars || 0],
               ['🌍 World', profile.worldProgress?.countries?.stars || 0],

@@ -39,6 +39,7 @@ export const WORLD_PROGRESS_KEYS = [
   'stories',
   'life',
   'readingBuilders',
+  'mangaMath',
   'arcade',
 ]
 

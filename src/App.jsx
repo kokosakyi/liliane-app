@@ -50,6 +50,7 @@ const LanguageCafe = lazy(() => import('./components/languages/LanguageCafe'))
 const StoryTheater = lazy(() => import('./components/stories/StoryTheater'))
 const LifeSkillsWorld = lazy(() => import('./components/life/LifeSkillsWorld'))
 const ReadingBuilders = lazy(() => import('./components/reading/ReadingBuilders'))
+const MangaMathBook = lazy(() => import('./components/mangaMath/MangaMathBook'))
 const WorldMapExplorer = lazy(() => import('./components/world/WorldMapExplorer'))
 const MemoryMatch = lazy(() => import('./components/arcade/MemoryMatch'))
 const PictureSudoku = lazy(() => import('./components/arcade/PictureSudoku'))
@@ -749,6 +750,16 @@ function App() {
             onCompleteLesson={handleCompleteMathBuildersLesson}
             onCompleteThinkingCap={handleCompleteThinkingCap}
             onCompleteWarmup={handleCompleteMathBuildersWarmup}
+            onBack={() => setCurrentView('portal-math')}
+          />
+        )
+
+      case 'manga-math':
+        return (
+          <MangaMathBook
+            profile={activeProfile}
+            soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
             onBack={() => setCurrentView('portal-math')}
           />
         )

@@ -148,6 +148,32 @@ function PortalWorldView({
       {portalId === 'math' && (
         <div className="portal-world-body">
           <section className="portal-section">
+            <h2 className="portal-section-heading">📘 Manga Math Story Book</h2>
+            <div className="portal-quick-grid is-one">
+              <button
+                type="button"
+                className="portal-big-card portal-featured-card portal-manga-card"
+                onClick={() => launch('manga-math')}
+              >
+                <img
+                  src="/assets/nano/manga-bakery-cover.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="pbc-thumb-art"
+                />
+                <div className="pbc-copy">
+                  <span className="pbc-badge-tag">✨ NEW MANGA GUIDE</span>
+                  <span className="pbc-title">Magical Bakery Math!</span>
+                  <span className="pbc-sub">
+                    4 colorful manga chapters with Liliane &amp; Professor Mochi • Add &amp; Subtract ({getWorldStars(profile, 'mangaMath')} / 12 ⭐)
+                  </span>
+                </div>
+                <span className="pbc-pill">📖 Read Book</span>
+              </button>
+            </div>
+          </section>
+
+          <section className="portal-section">
             <h2 className="portal-section-heading">🧱 Structured Math Mastery</h2>
             <div className="portal-quick-grid is-one">
               <button

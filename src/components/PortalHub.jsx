@@ -51,7 +51,7 @@ function PortalHub({
         (sum, n) => sum + (profile?.nodeProgress?.[n.id]?.stars || 0),
         0,
       )
-      return legacyStars + getMathBuildersStars(profile)
+      return legacyStars + getMathBuildersStars(profile) + getWorldStars(profile, 'mangaMath')
     }
     if (doorId === 'reading') {
       const pathStars = READING_TRACK.reduce(
