@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MANGA_BOOK_META, MANGA_CHAPTERS } from '../../utils/mangaMathData'
-import { playSfx, speakText, stopVoice } from '../../utils/soundManager'
+import { MANGA_AUDIO_BASE, MANGA_BOOK_META, MANGA_CHAPTERS } from '../../utils/mangaMathData'
+import { playSfx, playVoiceClip, stopVoice } from '../../utils/soundManager'
 import SenseiSecretBoard from './SenseiSecretBoard'
 import MangaChallengeBoard from './MangaChallengeBoard'
 import './MangaMathBook.css'
@@ -52,10 +52,20 @@ function MangaMathBook({
   const speakBubble = useCallback(
     (bubble, key) => {
       sequenceTokenRef.current += 1
+      const myToken = sequenceTokenRef.current
       const cast = MANGA_BOOK_META.cast[bubble.speaker] || MANGA_BOOK_META.cast.narrator
       setActiveBubbleKey(key)
       playSfx('tap', soundEnabled)
-      speakText(bubble.text, cast.voice)
+      playVoiceClip(key, bubble.text, {
+        basePath: MANGA_AUDIO_BASE,
+        ...cast.voice,
+        onEnd: () => {
+          if (sequenceTokenRef.current === myToken) setActiveBubbleKey(null)
+        },
+        onBlocked: () => {
+          if (sequenceTokenRef.current === myToken) setActiveBubbleKey(null)
+        },
+      })
     },
     [soundEnabled],
   )
@@ -70,7 +80,14 @@ function MangaMathBook({
 
       if (page.type === 'sensei-secret') {
         const mochi = MANGA_BOOK_META.cast.mochi
-        speakText(`${page.pageTitle}. ${page.intro}`, mochi.voice)
+        playVoiceClip(
+          `secret-${page.id}-intro`,
+          `${page.pageTitle}. ${page.intro}`,
+          {
+            basePath: MANGA_AUDIO_BASE,
+            ...mochi.voice,
+          },
+        )
         return
       }
 
@@ -110,34 +127,20 @@ function MangaMathBook({
         const cast = MANGA_BOOK_META.cast[item.bubble.speaker] || MANGA_BOOK_META.cast.narrator
         setActiveBubbleKey(item.key)
 
-        if (typeof window !== 'undefined' && window.speechSynthesis) {
-          try {
-            window.speechSynthesis.cancel()
-            window.speechSynthesis.resume()
-            const utt = new SpeechSynthesisUtterance(
-              item.bubble.text
-                .replace(/\+/g, ' plus ')
-                .replace(/−/g, ' minus ')
-                .replace(/=/g, ' equals '),
-            )
-            utt.rate = cast.voice.rate
-            utt.pitch = cast.voice.pitch
-            utt.lang = 'en-US'
-            utt.onend = () => {
-              if (sequenceTokenRef.current === myToken) {
-                window.setTimeout(() => speakIndex(idx + 1), 240)
-              }
+        playVoiceClip(item.key, item.bubble.text, {
+          basePath: MANGA_AUDIO_BASE,
+          ...cast.voice,
+          onEnd: () => {
+            if (sequenceTokenRef.current === myToken) {
+              window.setTimeout(() => speakIndex(idx + 1), 240)
             }
-            utt.onerror = () => {
-              if (sequenceTokenRef.current === myToken) {
-                setActiveBubbleKey(null)
-              }
+          },
+          onBlocked: () => {
+            if (sequenceTokenRef.current === myToken) {
+              setActiveBubbleKey(null)
             }
-            window.speechSynthesis.speak(utt)
-          } catch {
-            speakText(item.bubble.text, cast.voice)
-          }
-        }
+          },
+        })
       }
 
       speakIndex(0)
@@ -366,9 +369,13 @@ function MangaMathBook({
               className="manga-action-btn is-secondary"
               onClick={() => {
                 playSfx('tap', soundEnabled)
-                speakText(
+                playVoiceClip(
+                  'cover-read',
                   `${MANGA_BOOK_META.seriesLabel} ${MANGA_BOOK_META.title}! ${MANGA_BOOK_META.subtitle}. Tap a chapter to start reading with Liliane and Professor Mochi!`,
-                  MANGA_BOOK_META.cast.mochi.voice,
+                  {
+                    basePath: MANGA_AUDIO_BASE,
+                    ...MANGA_BOOK_META.cast.mochi.voice,
+                  },
                 )
               }}
             >
@@ -389,7 +396,10 @@ function MangaMathBook({
                 style={{ '--cast-accent': hero.accent }}
                 onClick={() => {
                   playSfx('tap', soundEnabled)
-                  speakText(hero.intro, hero.voice)
+                  playVoiceClip(`cast-${hero.id}-intro`, hero.intro, {
+                    basePath: MANGA_AUDIO_BASE,
+                    ...hero.voice,
+                  })
                 }}
               >
                 <img src={hero.avatar} alt={hero.name} className="manga-cast-avatar" />

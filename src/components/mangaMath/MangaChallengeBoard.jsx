@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { MANGA_BOOK_META } from '../../utils/mangaMathData'
-import { playMusicalNote, playSfx, speakText } from '../../utils/soundManager'
+import { MANGA_AUDIO_BASE, MANGA_BOOK_META } from '../../utils/mangaMathData'
+import { playMusicalNote, playSfx, playVoiceClip } from '../../utils/soundManager'
 import CupcakeSprite from './CupcakeSprite'
 
 const COUNT_NOTES = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5]
@@ -32,7 +32,10 @@ function MangaChallengeBoard({
   useEffect(() => {
     if (!puzzle || showVictory || !autoRead) return
     const timer = window.setTimeout(() => {
-      speakText(puzzle.storyPrompt, liliane.voice)
+      playVoiceClip(`puzzle-${puzzle.id}-prompt`, puzzle.storyPrompt, {
+        basePath: MANGA_AUDIO_BASE,
+        ...liliane.voice,
+      })
     }, 220)
     return () => window.clearTimeout(timer)
   }, [puzzleIdx, showVictory, autoRead])
@@ -45,7 +48,11 @@ function MangaChallengeBoard({
       { duration: 0.24 },
       soundEnabled,
     )
-    speakText(String(spokenNumber), { rate: 0.96, pitch: 1.2 })
+    playVoiceClip(`count-${spokenNumber}`, String(spokenNumber), {
+      basePath: MANGA_AUDIO_BASE,
+      rate: 0.96,
+      pitch: 1.2,
+    })
     setCountedMap((prev) => ({ ...prev, [key]: spokenNumber }))
   }
 
@@ -56,12 +63,18 @@ function MangaChallengeBoard({
       const nextFirstTry = hadMissOnCurrent ? firstTryCount : firstTryCount + 1
       setFirstTryCount(nextFirstTry)
       playSfx('correct', soundEnabled)
-      speakText(puzzle.successLine, liliane.voice)
+      playVoiceClip(`puzzle-${puzzle.id}-success`, puzzle.successLine, {
+        basePath: MANGA_AUDIO_BASE,
+        ...liliane.voice,
+      })
     } else {
       setHadMissOnCurrent(true)
       setWrongChoices((prev) => (prev.includes(choice) ? prev : [...prev, choice]))
       playSfx('wrong', soundEnabled)
-      speakText(puzzle.hint, mochi.voice)
+      playVoiceClip(`puzzle-${puzzle.id}-hint`, puzzle.hint, {
+        basePath: MANGA_AUDIO_BASE,
+        ...mochi.voice,
+      })
     }
   }
 
@@ -84,7 +97,10 @@ function MangaChallengeBoard({
       setEarnedStars(stars)
       setShowVictory(true)
       playSfx('fanfare', soundEnabled)
-      speakText(chapter.victoryLine, mochi.voice)
+      playVoiceClip(`victory-${chapter.id}`, chapter.victoryLine, {
+        basePath: MANGA_AUDIO_BASE,
+        ...mochi.voice,
+      })
       onCompleteChapter?.(chapter.id, stars)
     }
   }
@@ -175,7 +191,11 @@ function MangaChallengeBoard({
             className="sensei-mini-ten-box"
             onClick={() => {
               playSfx('star', soundEnabled)
-              speakText('Ten!', { rate: 0.9, pitch: 1.15 })
+              playVoiceClip('count-10', 'Ten!', {
+                basePath: MANGA_AUDIO_BASE,
+                rate: 0.9,
+                pitch: 1.15,
+              })
             }}
             aria-label="Full 10-tray with 10 golden cupcakes. Tap to hear Ten."
           >
@@ -310,7 +330,14 @@ function MangaChallengeBoard({
                 onClick={() => {
                   if (isPacked) {
                     playSfx('tap', soundEnabled)
-                    speakText('That cupcake was packed away in the gift box!', mochi.voice)
+                    playVoiceClip(
+                      'challenge-packed-nudge',
+                      'That cupcake was packed away in the gift box!',
+                      {
+                        basePath: MANGA_AUDIO_BASE,
+                        ...mochi.voice,
+                      },
+                    )
                   } else {
                     handleCupcakeTap(key, idx + 1)
                   }
@@ -354,7 +381,12 @@ function MangaChallengeBoard({
         <button
           type="button"
           className="manga-speak-pill"
-          onClick={() => speakText(puzzle.storyPrompt, liliane.voice)}
+          onClick={() =>
+            playVoiceClip(`puzzle-${puzzle.id}-prompt`, puzzle.storyPrompt, {
+              basePath: MANGA_AUDIO_BASE,
+              ...liliane.voice,
+            })
+          }
           aria-label="Read order aloud"
         >
           🔊 Read Order

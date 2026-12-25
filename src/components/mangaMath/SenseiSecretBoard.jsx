@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { MANGA_BOOK_META } from '../../utils/mangaMathData'
-import { playMusicalNote, playSfx, speakText } from '../../utils/soundManager'
+import { MANGA_AUDIO_BASE, MANGA_BOOK_META } from '../../utils/mangaMathData'
+import { playMusicalNote, playSfx, playVoiceClip } from '../../utils/soundManager'
 import CupcakeSprite from './CupcakeSprite'
 
 const COUNT_NOTES = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5]
@@ -24,13 +24,20 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
   // Ch 4 state: plus-or-minus-bonus
   const [ch4ExtrasCounted, setCh4ExtrasCounted] = useState(0)
 
-  const speakAsMochi = (text) => {
-    speakText(text, mochi.voice)
+  const speakAsMochi = (clipId, text) => {
+    playVoiceClip(clipId, text, {
+      basePath: MANGA_AUDIO_BASE,
+      ...mochi.voice,
+    })
   }
 
   const handleTapCount = (num, key) => {
     playMusicalNote(COUNT_NOTES[(num - 1) % COUNT_NOTES.length], { duration: 0.25 }, soundEnabled)
-    speakText(String(num), { rate: 0.95, pitch: 1.18 })
+    playVoiceClip(`count-${num}`, String(num), {
+      basePath: MANGA_AUDIO_BASE,
+      rate: 0.95,
+      pitch: 1.18,
+    })
     if (key != null) {
       setCh1Counted((prev) => ({ ...prev, [key]: num }))
     }
@@ -125,7 +132,10 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
               setMerged(next)
               if (next) {
                 playSfx('star', soundEnabled)
-                speakAsMochi(`Whoosh! ${equation.a} plus ${equation.b} equals ${total} cupcakes altogether!`)
+                speakAsMochi(
+                  'secret-ch1-merge',
+                  `Whoosh! ${equation.a} plus ${equation.b} equals ${total} cupcakes altogether!`,
+                )
               } else {
                 playSfx('tap', soundEnabled)
                 setCh1Counted({})
@@ -153,9 +163,16 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
         playMusicalNote(COUNT_NOTES[(nextNum - 1) % COUNT_NOTES.length], { duration: 0.28 }, soundEnabled)
         if (nextHop === active.b) {
           playSfx('star', soundEnabled)
-          speakAsMochi(`${nextNum}! ${active.a} plus ${active.b} equals ${active.result}!`)
+          speakAsMochi(
+            `secret-ch2-done-${active.a}-${active.b}`,
+            `${nextNum}! ${active.a} plus ${active.b} equals ${active.result}!`,
+          )
         } else {
-          speakText(String(nextNum), { rate: 0.95, pitch: 1.18 })
+          playVoiceClip(`count-${nextNum}`, String(nextNum), {
+            basePath: MANGA_AUDIO_BASE,
+            rate: 0.95,
+            pitch: 1.18,
+          })
         }
       } else {
         setHoppedCount(0)
@@ -210,7 +227,7 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
                       countedNumber={idx === active.a - 1 ? active.a : null}
                       onClick={() => {
                         playSfx('tap', soundEnabled)
-                        speakAsMochi(`Start at ${active.a}!`)
+                        speakAsMochi(`secret-ch2-start-${active.a}`, `Start at ${active.a}!`)
                       }}
                     />
                   )}
@@ -280,7 +297,10 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
         const next = exists ? prev.filter((x) => x !== idx) : [...prev, idx]
         playSfx(exists ? 'tap' : 'correct', soundEnabled)
         const nextLeft = startTotal - next.length
-        speakAsMochi(`${startTotal} minus ${next.length} equals ${nextLeft} left!`)
+        speakAsMochi(
+          `secret-ch3-sub-${next.length}`,
+          `${startTotal} minus ${next.length} equals ${nextLeft} left!`,
+        )
         return next
       })
     }
@@ -335,7 +355,10 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
             onClick={() => {
               playSfx('tap', soundEnabled)
               setPackedIndices([5, 6])
-              speakAsMochi('Start with 7, pack 2 away, and 5 stay! 7 minus 2 equals 5.')
+              speakAsMochi(
+                'secret-ch3-reset',
+                'Start with 7, pack 2 away, and 5 stay! 7 minus 2 equals 5.',
+              )
             }}
           >
             🎁 Reset 7 − 2 = 5
@@ -348,7 +371,10 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
               setShowZeroTrick(next)
               playSfx('star', soundEnabled)
               if (next) {
-                speakAsMochi('Magic Zero Trick! 5 minus 0 is still 5! And 4 minus 4 leaves 0!')
+                speakAsMochi(
+                  'secret-ch3-zero',
+                  'Magic Zero Trick! 5 minus 0 is still 5! And 4 minus 4 leaves 0!',
+                )
               }
             }}
           >
@@ -379,7 +405,10 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
             className="sensei-clue-card is-plus"
             onClick={() => {
               playSfx('correct', soundEnabled)
-              speakAsMochi('PLUS clue! Words like MORE, BAKE MORE, and ALTOGETHER mean ADD!')
+              speakAsMochi(
+                'secret-ch4-plus-clue',
+                'PLUS clue! Words like MORE, BAKE MORE, and ALTOGETHER mean ADD!',
+              )
             }}
           >
             <span className="clue-symbol">+</span>
@@ -392,7 +421,10 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
             className="sensei-clue-card is-minus"
             onClick={() => {
               playSfx('tap', soundEnabled)
-              speakAsMochi('MINUS clue! Words like EATEN, GIFTED, and LEFT mean SUBTRACT!')
+              speakAsMochi(
+                'secret-ch4-minus-clue',
+                'MINUS clue! Words like EATEN, GIFTED, and LEFT mean SUBTRACT!',
+              )
             }}
           >
             <span className="clue-symbol">−</span>
@@ -411,7 +443,11 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
               className="sensei-mini-ten-box"
               onClick={() => {
                 playSfx('star', soundEnabled)
-                speakText('Ten!', { rate: 0.9, pitch: 1.15 })
+                playVoiceClip('count-10', 'Ten!', {
+                  basePath: MANGA_AUDIO_BASE,
+                  rate: 0.9,
+                  pitch: 1.15,
+                })
               }}
               aria-label="Full 10-tray with 10 golden cupcakes. Tap to hear Ten."
             >
@@ -477,7 +513,7 @@ function SenseiSecretBoard({ page, soundEnabled = true }) {
         <button
           type="button"
           className="manga-speak-pill"
-          onClick={() => speakAsMochi(`${pageTitle}. ${intro} ${tip}`)}
+          onClick={() => speakAsMochi(`secret-${page.id}-full`, `${pageTitle}. ${intro} ${tip}`)}
           aria-label={`Listen to ${pageTitle}`}
         >
           🔊 Listen

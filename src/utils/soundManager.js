@@ -2,6 +2,7 @@
 
 let audioCtx = null
 let activeVoiceAudio = null
+let playbackToken = 0
 const missingClipCache = new Set()
 
 function getAudioContext() {
@@ -255,6 +256,7 @@ export function playPercussion(kind = 'drum', enabled = true) {
  * Stop any active pre-recorded voice clip or browser speech synthesis.
  */
 export function stopVoice() {
+  playbackToken += 1
   if (activeVoiceAudio) {
     try {
       activeVoiceAudio.pause()
@@ -272,10 +274,18 @@ export function stopVoice() {
 /**
  * Tap-to-Read speech synthesis helper.
  */
-export function speakText(text, { rate = 0.85, pitch = 1.08, lang = 'en-US' } = {}) {
+export function speakText(text, { rate = 0.85, pitch = 1.08, lang = 'en-US', onEnd } = {}) {
   if (!text || typeof window === 'undefined') return
   stopVoice()
-  if (!window.speechSynthesis) return
+  const myToken = playbackToken
+  if (!window.speechSynthesis) {
+    if (onEnd) {
+      window.setTimeout(() => {
+        if (playbackToken === myToken) onEnd()
+      }, 0)
+    }
+    return
+  }
 
   try {
     window.speechSynthesis.resume()
@@ -302,6 +312,12 @@ export function speakText(text, { rate = 0.85, pitch = 1.08, lang = 'en-US' } = 
   utterance.lang = lang
   const voice = pickVoiceForLang(lang)
   if (voice) utterance.voice = voice
+  utterance.onend = () => {
+    if (playbackToken === myToken) onEnd?.()
+  }
+  utterance.onerror = () => {
+    if (playbackToken === myToken) onEnd?.()
+  }
   window.speechSynthesis.speak(utterance)
 }
 
@@ -312,12 +328,19 @@ export function speakText(text, { rate = 0.85, pitch = 1.08, lang = 'en-US' } = 
 export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
   if (typeof window === 'undefined') return
   stopVoice()
+  const myToken = playbackToken
 
-  const { basePath = '/assets/chess/audio', ...ttsOptions } = speechOptions
+  const { basePath = '/assets/chess/audio', onEnd, onBlocked, ...ttsOptions } = speechOptions
   const cacheKey = `${basePath}/${clipId}`
 
   if (!clipId || missingClipCache.has(cacheKey)) {
-    if (fallbackText) speakText(fallbackText, ttsOptions)
+    if (fallbackText) {
+      speakText(fallbackText, { ...ttsOptions, onEnd })
+    } else if (onEnd) {
+      window.setTimeout(() => {
+        if (playbackToken === myToken) onEnd()
+      }, 0)
+    }
     return
   }
 
@@ -326,10 +349,14 @@ export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
 
   const handleLoadError = () => {
     // Ignore errors from audio elements that were already stopped or superseded
-    if (activeVoiceAudio !== audio) return
+    if (activeVoiceAudio !== audio || playbackToken !== myToken) return
     missingClipCache.add(cacheKey)
     activeVoiceAudio = null
-    if (fallbackText) speakText(fallbackText, ttsOptions)
+    if (fallbackText) {
+      speakText(fallbackText, { ...ttsOptions, onEnd })
+    } else {
+      onEnd?.()
+    }
   }
 
   audio.addEventListener('error', handleLoadError, { once: true })
@@ -337,6 +364,7 @@ export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
     'ended',
     () => {
       if (activeVoiceAudio === audio) activeVoiceAudio = null
+      if (playbackToken === myToken) onEnd?.()
     },
     { once: true },
   )
@@ -349,6 +377,7 @@ export function playVoiceClip(clipId, fallbackText, speechOptions = {}) {
       // Browser autoplay restriction before user gesture — do NOT blacklist!
       if (err?.name === 'NotAllowedError') {
         activeVoiceAudio = null
+        if (playbackToken === myToken) onBlocked?.()
         return
       }
       // Genuine unsupported/missing source error

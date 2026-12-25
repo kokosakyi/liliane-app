@@ -1,6 +1,8 @@
 // The Manga Guide to Magical Bakery Math!
 // Progressive 4-chapter full-color manga book teaching addition & subtraction to 5-year-old Liliane.
 
+export const MANGA_AUDIO_BASE = '/assets/manga-math/audio'
+
 export const MANGA_BOOK_META = {
   id: 'magical-bakery-math',
   seriesLabel: 'THE MANGA GUIDE TO',

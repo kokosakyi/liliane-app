@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "validate:spelling": "node scripts/validate-spelling-assets.mjs",
     "generate:chess-audio": "node scripts/generate-chess-audio.mjs",
-    "generate:math-audio": "node scripts/generate-math-audio.mjs"
+    "generate:math-audio": "node scripts/generate-math-audio.mjs",
+    "generate:manga-audio": "node scripts/generate-manga-audio.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
