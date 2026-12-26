@@ -254,12 +254,20 @@ function PortalWorldView({
                 className="portal-big-card portal-featured-card card-purple"
                 onClick={() => launch('spelling')}
               >
-                <span className="pbc-emoji" aria-hidden="true">🎤</span>
+                <img
+                  src="/assets/spell-jam/portal-banner.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="pbc-thumb-art"
+                />
                 <div className="pbc-copy">
-                  <span className="pbc-title">Spelling Jam</span>
-                  <span className="pbc-sub">Build fun picture words with tiles!</span>
+                  <span className="pbc-badge-tag">✨ 3D SPELLING SHOW</span>
+                  <span className="pbc-title">Spelling Jam 3D</span>
+                  <span className="pbc-sub">
+                    3D Stage, Treehouse &amp; Game Show • Gemini Kid Voices ({getWorldStars(profile, 'spellJam')} ⭐)
+                  </span>
                 </div>
-                <span className="pbc-pill">▶ Play</span>
+                <span className="pbc-pill">▶ Play 3D</span>
               </button>
 
               <button

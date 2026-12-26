@@ -49,6 +49,7 @@ const ArtStudio = lazy(() => import('./components/art/ArtStudio'))
 const LanguageCafe = lazy(() => import('./components/languages/LanguageCafe'))
 const StoryTheater = lazy(() => import('./components/stories/StoryTheater'))
 const LifeSkillsWorld = lazy(() => import('./components/life/LifeSkillsWorld'))
+const SpellJamApp = lazy(() => import('./components/spellJam/SpellJamApp'))
 const ReadingBuilders = lazy(() => import('./components/reading/ReadingBuilders'))
 const MangaMathBook = lazy(() => import('./components/mangaMath/MangaMathBook'))
 const WorldMapExplorer = lazy(() => import('./components/world/WorldMapExplorer'))
@@ -618,8 +619,10 @@ function App() {
 
       case 'spelling':
         return (
-          <Spelling
+          <SpellJamApp
+            profile={activeProfile}
             soundEnabled={rootState.soundEnabled}
+            onRecordWorldProgress={handleRecordWorldProgress}
             onEarnBonusStars={handleEarnBonusStars}
             onBack={() => setCurrentView('portal-reading')}
           />
@@ -800,8 +803,10 @@ function App() {
     }
   }
 
+  const isSpellJam = currentView === 'spelling'
+
   return (
-    <div className={`app theme-${rootState.theme}`}>
+    <div className={`app theme-${rootState.theme}${isSpellJam ? ' is-spelljam' : ''}`}>
       <div className="blackboard">
         {/* Top Navigation & Status Bar */}
         <header className="top-hud-bar">
@@ -941,7 +946,7 @@ function App() {
           </div>
         </header>
 
-        <div className="blackboard-frame">
+        <div className={`blackboard-frame${isSpellJam ? ' is-spelljam' : ''}`}>
           <Suspense fallback={<div className="chalk-text" style={{ padding: 24, textAlign: 'center' }}>✨ Opening magic door...</div>}>
             {renderMainContent()}
           </Suspense>

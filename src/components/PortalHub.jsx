@@ -58,7 +58,7 @@ function PortalHub({
         (sum, n) => sum + (profile?.nodeProgress?.[n.id]?.stars || 0),
         0,
       )
-      return pathStars + getWorldStars(profile, 'readingBuilders')
+      return pathStars + getWorldStars(profile, 'readingBuilders') + getWorldStars(profile, 'spellJam')
     }
     if (doorId === 'chess') {
       return Object.values(profile?.chessProgress?.completedChapters || {}).reduce(

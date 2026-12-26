@@ -69,6 +69,16 @@ body {
   }
 }
 
+/* Expanded viewport for Spell-Jam 3D Stage */
+.app.is-spelljam {
+  max-width: 1240px;
+  max-height: 840px;
+}
+
+.blackboard-frame.is-spelljam {
+  padding: 0;
+}
+
 /* Blackboard styling */
 .blackboard {
   background: var(--frame-color);

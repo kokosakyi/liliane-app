@@ -10,11 +10,17 @@
     "validate:spelling": "node scripts/validate-spelling-assets.mjs",
     "generate:chess-audio": "node scripts/generate-chess-audio.mjs",
     "generate:math-audio": "node scripts/generate-math-audio.mjs",
-    "generate:manga-audio": "node scripts/generate-manga-audio.mjs"
+    "generate:manga-audio": "node scripts/generate-manga-audio.mjs",
+    "generate:spell-jam-audio": "node scripts/generate-spell-jam-alphabet.mjs",
+    "generate:spell-jam-assets": "node scripts/generate-spell-jam-assets.mjs"
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "lucide-react": "^0.460.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.4",
